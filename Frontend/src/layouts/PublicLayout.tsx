@@ -1,0 +1,180 @@
+import { useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Menu, X, ArrowRight } from 'lucide-react';
+import { BrandLogo, Button } from '@/components/common';
+import { useAppSelector } from '@/app/hooks/redux';
+import { getHomeRouteForRole } from '@/utils/format';
+
+export function PublicLayout() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const user = useAppSelector((state) => state.auth.user);
+
+  const navLinks = [
+    { label: 'Features', to: '/#features' },
+    { label: 'IELTS Modules', to: '/#modules' },
+    { label: 'Demo Tests', to: '/demo' },
+    { label: 'Pricing', to: '/pricing' },
+    { label: 'FAQ', to: '/#faq' },
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link to="/" aria-label="LexisBand IELTS Home">
+            <BrandLogo />
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
+            {navLinks.map((item) =>
+              item.to.startsWith('/#') ? (
+                <a
+                  key={item.label}
+                  href={item.to}
+                  className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <NavLink
+                  key={item.label}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `text-sm font-medium transition-colors ${
+                      isActive ? 'text-brand-600 font-semibold' : 'text-slate-600 hover:text-slate-900'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              )
+            )}
+          </nav>
+
+          <div className="hidden md:flex items-center gap-3">
+            {user ? (
+              <Link to={getHomeRouteForRole(user.role)}>
+                <Button variant="primary" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  Go to Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="ghost">Sign In</Button>
+                </Link>
+                <Link to="/register">
+                  <Button variant="primary">Start Free Practice</Button>
+                </Link>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {mobileOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+            {navLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.to}
+                onClick={() => setMobileOpen(false)}
+                className="block py-1.5 text-sm font-medium text-slate-700"
+              >
+                {item.label}
+              </a>
+            ))}
+            <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+              {user ? (
+                <Link to={getHomeRouteForRole(user.role)} onClick={() => setMobileOpen(false)}>
+                  <Button className="w-full">Open Dashboard</Button>
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full">
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link to="/register" onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full">Start Free Practice</Button>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main className="flex-1">
+        <Outlet />
+      </main>
+
+      <footer className="bg-slate-900 text-slate-300 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="space-y-3">
+            <BrandLogo dark showSubtext />
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Enterprise IELTS preparation platform for Academic &amp; General Training candidates,
+              instructors, and academic institutions.
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Disclaimer: Independent IELTS preparation tool. Not affiliated with IDP, British Council, or Cambridge Assessment English.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white mb-3">
+              Public Demos
+            </h3>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/demo/reading" className="hover:text-white">Reading Sample Workspace</Link></li>
+              <li><Link to="/demo/listening" className="hover:text-white">Listening Sample Player</Link></li>
+              <li><Link to="/demo/writing" className="hover:text-white">Writing &amp; AI Feedback Demo</Link></li>
+              <li><Link to="/demo/speaking" className="hover:text-white">Speaking Studio Demo</Link></li>
+              <li><Link to="/demo/mock-test" className="hover:text-white">Mock Exam Preview</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white mb-3">
+              Platform Access
+            </h3>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/login" className="hover:text-white">Student &amp; Admin Sign In</Link></li>
+              <li><Link to="/register" className="hover:text-white">Create Student Account</Link></li>
+              <li><Link to="/verify-email" className="hover:text-white">Verify Email Token</Link></li>
+              <li><Link to="/pricing" className="hover:text-white">Subscription Plans (BDT / USD)</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white mb-3">
+              Support &amp; Policies
+            </h3>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/terms" className="hover:text-white">Terms of Service</Link></li>
+              <li><Link to="/privacy" className="hover:text-white">Privacy &amp; Data Security</Link></li>
+              <li className="text-slate-400 text-xs pt-2">
+                Support: support@lexisband.example
+                <br />
+                Dhaka &amp; Global Remote Support
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+          © {new Date().getFullYear()} LexisBand IELTS Platform. All rights reserved.
+        </div>
+      </footer>
+    </div>
+  );
+}

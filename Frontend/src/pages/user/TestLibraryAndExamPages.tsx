@@ -1,0 +1,409 @@
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { BookOpen, Clock, Eye, Layers, Play, Puzzle, Search } from 'lucide-react';
+import {
+  useGetTestByIdQuery,
+  useGetTestsQuery,
+  useSaveAttemptProgressMutation,
+  useStartAttemptMutation,
+  useSubmitAttemptMutation,
+} from '@/services/api/testsApi';
+import { DEMO_LISTENING_TEST, DEMO_READING_TEST } from '@/fixtures/publicDemoData';
+import { QUESTION_TYPE_LABELS } from '@/constants/app';
+import type {
+  DifficultyLevel,
+  IeltsSkill,
+  IeltsTest,
+  IeltsTrack,
+  QuestionType,
+  TestAttemptResult,
+  TestCollectionType,
+  TestMode,
+} from '@/types/ielts.types';
+import { Badge, Button, Card, CardContent, EmptyState, EndpointStatusBanner } from '@/components/common';
+import { ExamWorkspaceShell } from '@/components/exam/ExamWorkspaceShell';
+import { computeLocalDemoEvaluation } from '@/utils/scoring';
+import { normalizeApiError } from '@/utils/apiError';
+import { useToast } from '@/hooks/useToast';
+
+interface TestLibraryPageProps {
+  title: string;
+  subtitle: string;
+  defaultSkill?: IeltsSkill;
+  defaultCollection?: TestCollectionType;
+}
+
+export function TestLibraryPage({
+  title,
+  subtitle,
+  defaultSkill,
+  defaultCollection,
+}: TestLibraryPageProps) {
+  const [search, setSearch] = useState('');
+  const [track, setTrack] = useState<IeltsTrack | ''>('');
+  const [skill, setSkill] = useState<IeltsSkill | ''>(defaultSkill || '');
+  const [difficulty, setDifficulty] = useState<DifficultyLevel | ''>('');
+  const [availability, setAvailability] = useState<'ALL' | 'FREE' | 'PREMIUM'>('ALL');
+  const [previewSample, setPreviewSample] = useState(false);
+
+  const { data, error, isLoading, refetch } = useGetTestsQuery({
+    search: search || undefined,
+    track: track || undefined,
+    skill: skill || undefined,
+    collectionType: defaultCollection,
+    difficulty: difficulty || undefined,
+    isFree: availability === 'ALL' ? undefined : availability === 'FREE',
+  });
+
+  const sampleList = useMemo(() => {
+    const base: IeltsTest[] = [
+      DEMO_READING_TEST,
+      DEMO_LISTENING_TEST,
+      {
+        ...DEMO_READING_TEST,
+        id: 'demo-mock-full-1',
+        title: 'Academic Full IELTS Mock Exam #01 (Sample Fixture)',
+        skill: 'FULL_MOCK',
+        collectionType: 'FULL_MOCK',
+        durationMinutes: 165,
+        totalQuestions: 80,
+      },
+      {
+        ...DEMO_READING_TEST,
+        id: 'demo-prev-2025',
+        title: 'Previous Exam Archive — GT Workplace & Urban Ecology',
+        track: 'GENERAL_TRAINING',
+        collectionType: 'PREVIOUS_TEST',
+        year: 2025,
+      },
+    ];
+    return base.filter((t) => {
+      if (skill && t.skill !== skill && !(skill === 'READING' && t.skill === 'FULL_MOCK')) {
+        return false;
+      }
+      if (track && t.track !== track && t.track !== 'BOTH') return false;
+      if (search && !t.title.toLowerCase().includes(search.toLowerCase())) return false;
+      return true;
+    });
+  }, [skill, track, search]);
+
+  const tests = data?.data ?? (previewSample ? sampleList : []);
+
+  const resolvePlayRoute = (test: IeltsTest, mode: TestMode) => {
+    const base =
+      test.skill === 'LISTENING'
+        ? `/app/listening/${test.id}/practice`
+        : test.skill === 'FULL_MOCK'
+          ? `/app/mock-tests/${test.id}/take`
+          : `/app/reading/${test.id}/practice`;
+    return `${base}?mode=${mode}`;
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">{title}</h1>
+          <p className="text-sm text-slate-600">{subtitle}</p>
+        </div>
+        <Link to="/app/drills">
+          <Button variant="outline" leftIcon={<Puzzle className="h-4 w-4" />}>
+            Question-Type Drills
+          </Button>
+        </Link>
+      </div>
+
+      <EndpointStatusBanner
+        endpoint="GET /api/v1/tests"
+        isLiveConnected={Boolean(data?.data)}
+        error={error}
+        onRetry={() => void refetch()}
+        samplePreviewEnabled={previewSample}
+        onToggleSamplePreview={() => setPreviewSample((p) => !p)}
+        contractSummary="Returns paginated IeltsTest[] filtered by skill, track, collectionType, difficulty, questionType, year, and isFree."
+      />
+
+      {/* Filter Bar */}
+      <Card>
+        <CardContent className="p-4 flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search tests, topics, or Cambridge collections..."
+              className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 text-sm"
+            />
+          </div>
+          <select
+            value={track}
+            onChange={(e) => setTrack(e.target.value as IeltsTrack | '')}
+            aria-label="Filter by IELTS track"
+            className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
+          >
+            <option value="">All Tracks (Academic &amp; GT)</option>
+            <option value="ACADEMIC">Academic</option>
+            <option value="GENERAL_TRAINING">General Training</option>
+          </select>
+          {!defaultSkill && (
+            <select
+              value={skill}
+              onChange={(e) => setSkill(e.target.value as IeltsSkill | '')}
+              aria-label="Filter by IELTS skill"
+              className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
+            >
+              <option value="">All Modules</option>
+              <option value="READING">Reading</option>
+              <option value="LISTENING">Listening</option>
+              <option value="WRITING">Writing</option>
+              <option value="SPEAKING">Speaking</option>
+              <option value="FULL_MOCK">Full Mock</option>
+            </select>
+          )}
+          <select
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value as DifficultyLevel | '')}
+            aria-label="Filter by difficulty"
+            className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
+          >
+            <option value="">All Difficulty</option>
+            <option value="FOUNDATION">Foundation</option>
+            <option value="INTERMEDIATE">Intermediate</option>
+            <option value="ADVANCED">Advanced</option>
+            <option value="BAND_8_PLUS">Band 8.0+</option>
+          </select>
+          <select
+            value={availability}
+            onChange={(e) => setAvailability(e.target.value as 'ALL' | 'FREE' | 'PREMIUM')}
+            aria-label="Filter by tier"
+            className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
+          >
+            <option value="ALL">Free &amp; Premium</option>
+            <option value="FREE">Free Only</option>
+            <option value="PREMIUM">Premium Only</option>
+          </select>
+        </CardContent>
+      </Card>
+
+      {isLoading ? (
+        <p className="text-sm text-slate-500">Loading test library...</p>
+      ) : tests.length === 0 ? (
+        <EmptyState
+          icon={<BookOpen className="h-6 w-6" />}
+          title="No tests loaded from backend"
+          description="Published tests from the backend API will appear here. Click Preview Sample Fixture above to test the interactive practice/exam launcher."
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {tests.map((test) => (
+            <Card key={test.id} className="flex flex-col justify-between">
+              <CardContent className="p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Badge tone="brand">{test.skill.replace('_', ' ')}</Badge>
+                    <Badge tone="neutral">
+                      {test.track === 'GENERAL_TRAINING' ? 'General Training' : 'Academic'}
+                    </Badge>
+                  </div>
+                  <Badge tone={test.isFree ? 'mint' : 'amber'}>
+                    {test.isFree ? 'Free' : 'Premium'}
+                  </Badge>
+                </div>
+
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">{test.title}</h2>
+                  <p className="text-xs text-slate-500 mt-1">{test.categoryName}</p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                  <span className="inline-flex items-center gap-1">
+                    <Layers className="h-3.5 w-3.5 text-slate-400" /> {test.sections.length} sec
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <BookOpen className="h-3.5 w-3.5 text-slate-400" /> {test.totalQuestions} Qs
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5 text-slate-400" /> {test.durationMinutes}m
+                  </span>
+                </div>
+
+                {test.hasCompleted && (
+                  <Badge tone="mint">Completed · Best Band {test.bestBand?.toFixed(1)}</Badge>
+                )}
+              </CardContent>
+
+              <div className="p-5 pt-0 flex gap-2">
+                <Link to={resolvePlayRoute(test, 'PRACTICE')} className="flex-1">
+                  <Button size="sm" variant="primary" className="w-full" leftIcon={<Play className="h-3.5 w-3.5" />}>
+                    Practice
+                  </Button>
+                </Link>
+                <Link to={resolvePlayRoute(test, 'EXAM')} className="flex-1">
+                  <Button size="sm" variant="outline" className="w-full" leftIcon={<Eye className="h-3.5 w-3.5" />}>
+                    Exam Mode
+                  </Button>
+                </Link>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function QuestionDrillsPage() {
+  const drillTypes: Array<{
+    type: QuestionType;
+    skill: 'READING' | 'LISTENING';
+    count: number;
+    desc: string;
+  }> = [
+    { type: 'MATCHING_HEADINGS', skill: 'READING', count: 24, desc: 'Identify paragraph main ideas & avoid distractor headings.' },
+    { type: 'TRUE_FALSE_NOT_GIVEN', skill: 'READING', count: 30, desc: 'Distinguish explicit contradictions from unstated assumptions.' },
+    { type: 'MULTIPLE_CHOICE', skill: 'READING', count: 22, desc: 'Eliminate close distractors using paragraph evidence.' },
+    { type: 'SUMMARY_COMPLETION', skill: 'READING', count: 18, desc: 'Adhere strictly to NO MORE THAN TWO WORDS grammar constraints.' },
+    { type: 'FORM_COMPLETION', skill: 'LISTENING', count: 20, desc: 'Capture exact spellings, dates, postcodes, and currency.' },
+    { type: 'MAP_DIAGRAM_LABELLING', skill: 'LISTENING', count: 14, desc: 'Follow spatial prepositions and compass directions.' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-extrabold text-slate-900">Question-Type Drills</h1>
+        <p className="text-sm text-slate-600">
+          Target specific Reading &amp; Listening question formats individually to eliminate weak areas.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {drillTypes.map((d) => (
+          <Card key={d.type}>
+            <CardContent className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <Badge tone="brand">{d.skill}</Badge>
+                <span className="text-xs font-mono text-slate-500">{d.count} exercises</span>
+              </div>
+              <h2 className="text-base font-bold text-slate-900">
+                {QUESTION_TYPE_LABELS[d.type]} Practice
+              </h2>
+              <p className="text-xs text-slate-600">{d.desc}</p>
+              <Link
+                to={
+                  d.skill === 'LISTENING'
+                    ? `/app/listening/${DEMO_LISTENING_TEST.id}/practice?mode=DRILL&qtype=${d.type}`
+                    : `/app/reading/${DEMO_READING_TEST.id}/practice?mode=DRILL&qtype=${d.type}`
+                }
+                className="block pt-2"
+              >
+                <Button size="sm" variant="outline" className="w-full">
+                  Launch Drill Session
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ExamSessionPage() {
+  const { id } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const mode = (params.get('mode') as TestMode) || 'PRACTICE';
+
+  const { data, error, isLoading, refetch } = useGetTestByIdQuery(id || '', { skip: !id });
+  const [startAttempt, { data: attemptData }] = useStartAttemptMutation();
+  const [saveProgress] = useSaveAttemptProgressMutation();
+  const [submitAttempt, { isLoading: submitting }] = useSubmitAttemptMutation();
+
+  const [previewSample, setPreviewSample] = useState(false);
+  const [localResult, setLocalResult] = useState<TestAttemptResult | null>(null);
+
+  const fallbackFixture = id?.includes('listening') ? DEMO_LISTENING_TEST : DEMO_READING_TEST;
+  const activeTest = data?.data ?? (previewSample ? fallbackFixture : undefined);
+
+  const handleSubmit = async ({
+    answers,
+    durationTakenSeconds,
+  }: Parameters<Parameters<typeof ExamWorkspaceShell>[0]['onSubmit']>[0] extends never
+    ? never
+    : { answers: Record<string, { questionId: string; value: string | string[]; flagged?: boolean }>; durationTakenSeconds: number }) => {
+    if (!activeTest) return;
+
+    if (data?.data) {
+      try {
+        const attemptId =
+          attemptData?.data?.id ||
+          (await startAttempt({ testId: activeTest.id, mode, track: activeTest.track }).unwrap()).data
+            ?.id;
+        if (attemptId) {
+          const res = await submitAttempt({ attemptId, answers, durationTakenSeconds }).unwrap();
+          toast.success('Test submitted', res.message);
+          if (res.data?.attemptId) {
+            navigate(`/app/results/${res.data.attemptId}`);
+            return;
+          }
+        }
+      } catch (err) {
+        toast.error('Submission failed', normalizeApiError(err).message);
+      }
+      return;
+    }
+
+    // Only when explicitly running in Sample Fixture Preview mode
+    setLocalResult(computeLocalDemoEvaluation(activeTest, answers, durationTakenSeconds));
+  };
+
+  return (
+    <div className="space-y-4">
+      <EndpointStatusBanner
+        endpoint={`GET /api/v1/tests/${id} · POST /api/v1/attempts/:id/submit`}
+        isLiveConnected={Boolean(data?.data)}
+        error={error}
+        onRetry={() => void refetch()}
+        samplePreviewEnabled={previewSample}
+        onToggleSamplePreview={() => setPreviewSample((p) => !p)}
+      />
+
+      {isLoading && <p className="text-sm text-slate-500">Loading exam workspace...</p>}
+
+      {localResult && (
+        <Card className="border-mint-200 bg-mint-50/40">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <Badge tone="mint">Sample Fixture Graded Locally (Not Persisted)</Badge>
+              <p className="text-base font-bold text-slate-900 mt-1">
+                {localResult.correctCount}/{localResult.totalQuestions} correct · Est. Band{' '}
+                {localResult.overallBand.toFixed(1)}
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => setLocalResult(null)}>
+              Reset Preview
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {activeTest && (
+        <ExamWorkspaceShell
+          test={activeTest}
+          mode={mode}
+          isSubmitting={submitting}
+          readOnly={Boolean(localResult)}
+          showAnswers={Boolean(localResult)}
+          onAutoSave={(payload) => {
+            if (attemptData?.data?.id) {
+              void saveProgress({ attemptId: attemptData.data.id, ...payload });
+            }
+          }}
+          onSubmit={(payload) => void handleSubmit(payload)}
+        />
+      )}
+    </div>
+  );
+}

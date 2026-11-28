@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MANAGER
+  EMPLOYEE
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING
+  DELETED
+}
+
+enum Provider {
+  LOCAL
+  GOOGLE
+  FACEBOOK
+  APPLE
+  GITHUB
+}
+
+enum OneTimeTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  OTP
+}
+
+model User {
+  id         Int        @id @default(autoincrement())
+  uuid       String     @unique @default(uuid())
+  name       String?
+  username   String?    @unique
+  email      String     @unique
+  phone      String?
+  password   String?
+  avatar     String?
+  role       Role       @default(USER)
+  status     UserStatus @default(PENDING)
+  provider   Provider   @default(LOCAL)
+  isVerified Boolean    @default(false)
+  lastLogin  DateTime?
+  loginCount Int        @default(0)
+  createdAt  DateTime   @default(now())
+  deletedAt  DateTime?
+  updatedAt  DateTime   @updatedAt
+
+  loginHistory  LoginHistory[]
+  tokens        RefreshToken[]
+  oneTimeTokens OneTimeToken[]
+
+  @@index([email])
+  @@index([uuid])
+  @@index([role])
+  @@index([status])
+  @@index([deletedAt])
+  @@index([createdAt])
+  @@index([deletedAt, createdAt])
+  @@index([status, deletedAt])
+  @@index([role, deletedAt])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  /// HMAC-SHA256 digest. Raw refresh tokens are never persisted.
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revoked   Boolean  @default(false)
+  userAgent String?
+  ipAddress String?
+
+  @@index([userId, revoked, expiresAt])
+  @@map("refresh_tokens")
+}
+
+model OneTimeToken {
+  id         Int              @id @default(autoincrement())
+  tokenHash  String           @unique
+  type       OneTimeTokenType
+  userId     Int
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int              @default(0)
+  createdAt  DateTime         @default(now())
+
+  @@index([userId, type, consumedAt, expiresAt])
+  @@index([expiresAt])
+  @@map("one_time_tokens")
+}
+
+model LoginHistory {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress  String?
+  userAgent  String?
+  device     String?
+  browser    String?
+  os         String?
+  successful Boolean  @default(true)
+  message    String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@map("login_history")
+}
