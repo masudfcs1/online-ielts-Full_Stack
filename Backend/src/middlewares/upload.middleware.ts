@@ -91,6 +91,40 @@ export const uploadAudio = createUploader(
   multerConfig.maxFileSize.audio
 );
 
+const allMediaMimeTypes = [
+  ...multerConfig.allowedMimeTypes.images,
+  ...multerConfig.allowedMimeTypes.documents,
+  ...multerConfig.allowedMimeTypes.videos,
+  ...multerConfig.allowedMimeTypes.audio,
+];
+
+const resolveMediaFolder = (mimetype: string): FileType => {
+  if ((multerConfig.allowedMimeTypes.images as readonly string[]).includes(mimetype))
+    return 'image';
+  if ((multerConfig.allowedMimeTypes.audio as readonly string[]).includes(mimetype)) return 'audio';
+  if ((multerConfig.allowedMimeTypes.videos as readonly string[]).includes(mimetype))
+    return 'video';
+  return 'document';
+};
+
+export const uploadAnyMedia = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, callback) => {
+      const folder = resolveMediaFolder(file.mimetype);
+      const uploadPath = path.resolve(multerConfig.getUploadPath(folder));
+      fs.mkdirSync(uploadPath, { recursive: true });
+      (req as Request & { uploadedFolder?: FileType }).uploadedFolder = folder;
+      callback(null, uploadPath);
+    },
+    filename: (_req, file, callback) => {
+      const extension = extensionByMimeType[file.mimetype];
+      callback(null, `${uuidv4()}${extension}`);
+    },
+  }),
+  fileFilter: fileFilter(allMediaMimeTypes),
+  limits: { fileSize: multerConfig.maxFileSize.video, files: 1 },
+});
+
 export const handleMulterError = (
   error: Error | multer.MulterError,
   _req: Request,

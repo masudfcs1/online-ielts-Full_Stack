@@ -63,6 +63,10 @@ const envSchema = z
     SUPER_ADMIN_NAME: z.string().min(2).default('Super Admin'),
     SUPER_ADMIN_EMAIL: z.string().email().optional(),
     SUPER_ADMIN_PASSWORD: z.string().min(12).optional(),
+
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    OPENAI_API_KEY: z.string().min(1).optional(),
+    AI_MODEL: z.string().min(1).optional(),
   })
   .superRefine((value, context) => {
     if (value.AUTO_SEED_SUPER_ADMIN) {

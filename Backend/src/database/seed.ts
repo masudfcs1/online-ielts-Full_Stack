@@ -3,6 +3,7 @@ import { env } from '@/config/env';
 import { hashPassword } from '@/utils/password';
 import { USER_ROLES, USER_STATUS } from '@/constants';
 import { logger } from '@/logger';
+import { seedIeltsDevelopmentData } from './seed-ielts';
 
 export const seedSuperAdmin = async (): Promise<void> => {
   try {
@@ -41,7 +42,10 @@ export const seedSuperAdmin = async (): Promise<void> => {
 };
 
 export const runSeeders = async (): Promise<void> => {
-  await seedSuperAdmin();
+  if (env.SUPER_ADMIN_EMAIL && env.SUPER_ADMIN_PASSWORD) {
+    await seedSuperAdmin();
+  }
+  await seedIeltsDevelopmentData();
 };
 
 if (require.main === module) {

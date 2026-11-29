@@ -34,16 +34,18 @@ app.use(requestIdMiddleware);
 app.use(requestLoggerMiddleware);
 app.use(sanitizeInput);
 
-app.use(
-  '/uploads/image',
-  express.static(path.resolve(process.cwd(), env.UPLOAD_PATH, 'image'), {
-    dotfiles: 'deny',
-    fallthrough: true,
-    immutable: true,
-    maxAge: '1y',
-    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
-  })
-);
+for (const uploadFolder of ['image', 'audio', 'video', 'document'] as const) {
+  app.use(
+    `/uploads/${uploadFolder}`,
+    express.static(path.resolve(process.cwd(), env.UPLOAD_PATH, uploadFolder), {
+      dotfiles: 'deny',
+      fallthrough: true,
+      immutable: true,
+      maxAge: '1y',
+      setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+    })
+  );
+}
 
 app.get('/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
