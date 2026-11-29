@@ -1,0 +1,26 @@
+{
+  "name": "online-ielts-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monorepo runner connecting the IELTS Backend REST API and Frontend React application",
+  "scripts": {
+    "setup:backend": "npm ci --prefix Backend && npm run prisma:generate --prefix Backend",
+    "setup:frontend": "npm install --prefix Frontend",
+    "setup": "npm run setup:backend && npm run setup:frontend",
+    "db:migrate": "npm run prisma:migrate:deploy --prefix Backend",
+    "db:seed": "npm run seed --prefix Backend",
+    "dev:backend": "npm run dev --prefix Backend",
+    "dev:frontend": "npm run dev --prefix Frontend",
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build:backend": "npm run build --prefix Backend",
+    "build:frontend": "npm run build --prefix Frontend",
+    "build": "npm run build:backend && npm run build:frontend",
+    "test:backend": "npm test --prefix Backend",
+    "test:frontend": "npm test --prefix Frontend",
+    "test": "npm run test:backend && npm run test:frontend",
+    "check": "npm run check --prefix Backend && npm run typecheck --prefix Frontend && npm run lint --prefix Frontend && npm run test:frontend && npm run build:frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

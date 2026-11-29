@@ -35,14 +35,14 @@ const mockUser: UserProfile = {
 let refreshAttempted = false;
 
 const server = setupServer(
-  http.post('/api/v1/auth/login', async () => {
+  http.post('*/api/v1/auth/login', async () => {
     return HttpResponse.json({
       success: true,
       message: 'Login successful',
       data: { user: mockUser },
     });
   }),
-  http.post('/api/v1/auth/refresh-token', async () => {
+  http.post('*/api/v1/auth/refresh-token', async () => {
     refreshAttempted = true;
     return HttpResponse.json({
       success: true,
@@ -50,7 +50,7 @@ const server = setupServer(
       data: {},
     });
   }),
-  http.get('/api/v1/tests', async () => {
+  http.get('*/api/v1/tests', async () => {
     return HttpResponse.json(
       { success: false, message: 'GET /api/v1/tests not found' },
       { status: 404 }
@@ -93,7 +93,7 @@ describe('Auth, RBAC Guards & Honest Missing Endpoint Behavior', () => {
     );
 
     await user.type(screen.getByLabelText(/Email Address/i), 'nadia@example.com');
-    await user.type(screen.getByLabelText(/Password/i), 'Strong!Pass1');
+    await user.type(screen.getByPlaceholderText(/Enter your password/i), 'Strong!Pass1');
     await user.click(screen.getByRole('button', { name: /Sign In/i }));
 
     await waitFor(() => {
@@ -147,7 +147,7 @@ describe('Auth, RBAC Guards & Honest Missing Endpoint Behavior', () => {
   it('retries failed 401 request after refreshing session via /auth/refresh-token', async () => {
     let calls = 0;
     server.use(
-      http.get('/api/v1/tests', () => {
+      http.get('*/api/v1/tests', () => {
         calls += 1;
         if (calls === 1) {
           return HttpResponse.json({ success: false, message: 'Token expired' }, { status: 401 });

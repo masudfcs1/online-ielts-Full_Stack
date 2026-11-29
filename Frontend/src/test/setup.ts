@@ -25,17 +25,20 @@ Object.defineProperty(window, 'matchMedia', {
 
 Element.prototype.scrollIntoView = vi.fn();
 
-// Align jsdom AbortSignal with Node 24 undici Request used by MSW + RTK Query
+// Align jsdom Request/AbortSignal with Node 24 undici Request used by MSW + RTK Query
 const NativeRequest = globalThis.Request;
-const NativeAbortSignal = new NativeRequest('http://localhost').signal.constructor;
 
 globalThis.Request = class TestCompatibleRequest extends NativeRequest {
   constructor(input: RequestInfo | URL, init?: RequestInit) {
-    if (init?.signal && !(init.signal instanceof NativeAbortSignal)) {
+    const resolvedInput =
+      typeof input === 'string' && input.startsWith('/')
+        ? `http://localhost:5173${input}`
+        : input;
+    if (init && 'signal' in init) {
       const { signal: _jsdomSignal, ...rest } = init;
-      super(input, rest);
+      super(resolvedInput, rest);
     } else {
-      super(input, init);
+      super(resolvedInput, init);
     }
   }
 } as typeof Request;

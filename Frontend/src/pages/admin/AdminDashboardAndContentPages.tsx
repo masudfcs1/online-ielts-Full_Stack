@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, CheckCircle2, Edit2, Plus, Trash2, Users } from 'lucide-react';
+import { BookOpen, Edit2, Plus, Trash2, Users } from 'lucide-react';
 import { useGetAdminDashboardAnalyticsQuery } from '@/services/api/dashboardApi';
 import { useGetUsersQuery } from '@/services/api/usersApi';
 import {

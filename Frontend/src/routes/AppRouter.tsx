@@ -227,7 +227,12 @@ function NotFoundPage() {
 
 export function AppRouter() {
   return (
-    <BrowserRouter>
+    <BrowserRouter
+      future={{
+        v7_startTransition: true,
+        v7_relativeSplatPath: true,
+      }}
+    >
       <Suspense fallback={<PageLoader />}>
         <Routes>
           {/* Public Website & Interactive Demos */}
