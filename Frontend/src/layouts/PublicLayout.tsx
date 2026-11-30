@@ -18,20 +18,23 @@ export function PublicLayout() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link to="/" aria-label="LexisBand IELTS Home">
-            <BrandLogo />
+          <Link to="/" aria-label="LexisBand IELTS Home" className="shrink-0">
+            <BrandLogo showSubtext />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
+          <nav
+            className="hidden md:flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/75 px-2 py-1"
+            aria-label="Main navigation"
+          >
             {navLinks.map((item) =>
               item.to.startsWith('/#') ? (
                 <a
                   key={item.label}
                   href={item.to}
-                  className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+                  className="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-slate-600 hover:text-slate-950 hover:bg-white transition-all"
                 >
                   {item.label}
                 </a>
@@ -40,8 +43,10 @@ export function PublicLayout() {
                   key={item.label}
                   to={item.to}
                   className={({ isActive }) =>
-                    `text-sm font-medium transition-colors ${
-                      isActive ? 'text-brand-600 font-semibold' : 'text-slate-600 hover:text-slate-900'
+                    `px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all ${
+                      isActive
+                        ? 'bg-white text-brand-700 font-semibold shadow-xs'
+                        : 'text-slate-600 hover:text-slate-950 hover:bg-white'
                     }`
                   }
                 >
@@ -51,20 +56,24 @@ export function PublicLayout() {
             )}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5">
             {user ? (
               <Link to={getHomeRouteForRole(user.role)}>
-                <Button variant="primary" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                <Button variant="primary" className="rounded-xl px-4" rightIcon={<ArrowRight className="h-4 w-4" />}>
                   Go to Dashboard
                 </Button>
               </Link>
             ) : (
               <>
                 <Link to="/login">
-                  <Button variant="ghost">Sign In</Button>
+                  <Button variant="ghost" className="text-slate-700 hover:text-slate-950 rounded-xl">
+                    Sign In
+                  </Button>
                 </Link>
                 <Link to="/register">
-                  <Button variant="primary">Start Free Practice</Button>
+                  <Button variant="primary" className="rounded-xl px-4 shadow-sm">
+                    Get Started Free
+                  </Button>
                 </Link>
               </>
             )}
@@ -118,7 +127,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="bg-slate-900 text-slate-300 border-t border-slate-800">
+      <footer className="bg-[#0B1324] text-slate-300 border-t border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-3">
             <BrandLogo dark showSubtext />
