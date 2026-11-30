@@ -109,11 +109,14 @@ export class DashboardService {
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const weeklyMap = new Map<string, { minutes: number; xp: number }>();
     for (const d of days) weeklyMap.set(d, { minutes: 0, xp: 0 });
-    for (const a of attempts.filter((x) => x.submittedAt && x.submittedAt >= weekAgo)) {
-      const label = days[a.submittedAt!.getDay()];
-      const entry = weeklyMap.get(label)!;
-      entry.minutes += Math.round(a.durationTakenSeconds / 60);
-      entry.xp += 100;
+    for (const a of attempts) {
+      if (!a.submittedAt || a.submittedAt < weekAgo) continue;
+      const label = days[a.submittedAt.getDay()];
+      const entry = weeklyMap.get(label);
+      if (entry) {
+        entry.minutes += Math.round(a.durationTakenSeconds / 60);
+        entry.xp += 100;
+      }
     }
 
     return {
@@ -192,12 +195,12 @@ export class DashboardService {
     const streakMap = new Map(streaks.map((s) => [s.userId, s.currentStreak]));
     const bandMap = new Map(bestBands.map((b) => [b.userId, Number(b._max.estimatedBand ?? 0)]));
 
-    return grouped
-      .filter((g) => userMap.has(g.userId))
-      .map((g, idx) => {
-        const u = userMap.get(g.userId)!;
-        const xp = g._sum.amount ?? 0;
-        return {
+    return grouped.flatMap((g, idx) => {
+      const u = userMap.get(g.userId);
+      if (!u) return [];
+      const xp = g._sum.amount ?? 0;
+      return [
+        {
           rank: idx + 1,
           userId: u.id,
           name: u.name || u.username || `Candidate #${u.id}`,
@@ -208,8 +211,9 @@ export class DashboardService {
           league: xp >= 2000 ? 'Sapphire League' : xp >= 500 ? 'Emerald League' : 'Starter League',
           estimatedBand: bandMap.get(u.id) ?? 0,
           isCurrentUser: u.id === currentUserId,
-        };
-      });
+        },
+      ];
+    });
   }
 
   async getAchievements(userId: number) {

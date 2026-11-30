@@ -1,5 +1,6 @@
 import { Prisma, Role } from '@prisma/client';
 import { prisma } from '@/database';
+import { queryPlatformAnalytics } from '@/shared/analytics.service';
 import { recordAuditLog } from '@/shared/audit.service';
 
 const DEFAULT_ROLE_PERMISSIONS: Record<Role, string[]> = {
@@ -50,59 +51,11 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
 
 export class SuperadminService {
   async getAnalytics() {
-    const [
-      totalUsers,
-      activeUsers,
-      newRegistrations30d,
-      totalAttempts,
-      completedMockTests,
-      readingAttempts,
-      listeningAttempts,
-      writingSubmissions,
-      speakingSubmissions,
-      publishedTests,
-      activeSubscriptions,
-      revenueAgg,
-    ] = await Promise.all([
-      prisma.user.count({ where: { deletedAt: null } }),
-      prisma.user.count({ where: { deletedAt: null, status: 'ACTIVE' } }),
-      prisma.user.count({
-        where: { deletedAt: null, createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } },
-      }),
-      prisma.testAttempt.count(),
-      prisma.testAttempt.count({
-        where: { status: { in: ['SUBMITTED', 'EVALUATED'] }, test: { skill: 'FULL_MOCK' } },
-      }),
-      prisma.testAttempt.count({ where: { test: { skill: 'READING' } } }),
-      prisma.testAttempt.count({ where: { test: { skill: 'LISTENING' } } }),
-      prisma.writingSubmission.count(),
-      prisma.speakingAttempt.count(),
-      prisma.ieltsTest.count({ where: { status: 'PUBLISHED' } }),
-      prisma.userSubscription.count({ where: { status: 'ACTIVE' } }),
-      prisma.paymentTransaction.aggregate({
-        where: {
-          status: 'COMPLETED',
-          currency: 'BDT',
-          createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) },
-        },
-        _sum: { amount: true },
-      }),
-    ]);
-
+    const start = Date.now();
+    const summary = await queryPlatformAnalytics();
     return {
-      totalUsers,
-      activeUsers,
-      newRegistrations30d,
-      totalAttempts,
-      completedMockTests,
-      readingAttempts,
-      listeningAttempts,
-      writingSubmissions,
-      speakingSubmissions,
-      publishedTests,
-      activeSubscriptions,
-      revenueBdt30d: Number(revenueAgg._sum.amount ?? 0),
-      apiLatencyMs: 0,
+      ...summary,
+      apiLatencyMs: Date.now() - start,
     };
   }
 

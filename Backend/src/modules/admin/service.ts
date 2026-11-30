@@ -10,6 +10,7 @@ import {
 } from '@prisma/client';
 import { prisma } from '@/database';
 import { AppError } from '@/helpers/error.helper';
+import { queryPlatformAnalytics } from '@/shared/analytics.service';
 import { recordAuditLog } from '@/shared/audit.service';
 import { fullTestInclude, toTestResponseDTO } from '@/modules/tests/dto';
 
@@ -85,48 +86,19 @@ interface TestPayloadInput {
 
 export class AdminService {
   async getAnalyticsOverview() {
-    const [
-      totalUsers,
-      activeUsers,
-      newRegistrations30d,
-      totalAttempts,
-      completedMockTests,
-      readingAttempts,
-      listeningAttempts,
-      writingSubmissions,
-      speakingSubmissions,
-      publishedTests,
-      activeSubscriptions,
-    ] = await Promise.all([
-      prisma.user.count({ where: { deletedAt: null } }),
-      prisma.user.count({ where: { deletedAt: null, status: 'ACTIVE' } }),
-      prisma.user.count({
-        where: { deletedAt: null, createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) } },
-      }),
-      prisma.testAttempt.count(),
-      prisma.testAttempt.count({
-        where: { status: { in: ['SUBMITTED', 'EVALUATED'] }, test: { skill: 'FULL_MOCK' } },
-      }),
-      prisma.testAttempt.count({ where: { test: { skill: 'READING' } } }),
-      prisma.testAttempt.count({ where: { test: { skill: 'LISTENING' } } }),
-      prisma.writingSubmission.count(),
-      prisma.speakingAttempt.count(),
-      prisma.ieltsTest.count({ where: { status: 'PUBLISHED' } }),
-      prisma.userSubscription.count({ where: { status: 'ACTIVE' } }),
-    ]);
-
+    const summary = await queryPlatformAnalytics();
     return {
-      totalUsers,
-      activeUsers,
-      newRegistrations30d,
-      totalAttempts,
-      completedMockTests,
-      readingAttempts,
-      listeningAttempts,
-      writingSubmissions,
-      speakingSubmissions,
-      publishedTests,
-      activeSubscriptions,
+      totalUsers: summary.totalUsers,
+      activeUsers: summary.activeUsers,
+      newRegistrations30d: summary.newRegistrations30d,
+      totalAttempts: summary.totalAttempts,
+      completedMockTests: summary.completedMockTests,
+      readingAttempts: summary.readingAttempts,
+      listeningAttempts: summary.listeningAttempts,
+      writingSubmissions: summary.writingSubmissions,
+      speakingSubmissions: summary.speakingSubmissions,
+      publishedTests: summary.publishedTests,
+      activeSubscriptions: summary.activeSubscriptions,
     };
   }
 
@@ -244,46 +216,51 @@ export class AdminService {
   }
 
   async createTest(input: TestPayloadInput, actor: ActorInfo) {
-    const created = await prisma.$transaction(async (tx) => {
-      let categoryId = input.categoryId;
-      if (!categoryId && input.categoryName) {
-        const cat = await tx.testCategory.findFirst({ where: { name: input.categoryName } });
-        categoryId = cat?.id;
-      }
+    const createdId = await prisma.$transaction(
+      async (tx) => {
+        let categoryId = input.categoryId;
+        if (!categoryId && input.categoryName) {
+          const cat = await tx.testCategory.findFirst({ where: { name: input.categoryName } });
+          categoryId = cat?.id;
+        }
 
-      const test = await tx.ieltsTest.create({
-        data: {
-          slug: toSlug(input.title),
-          title: input.title,
-          subtitle: input.subtitle,
-          description: input.description,
-          categoryId,
-          skill: input.skill,
-          track: input.track,
-          collectionType: input.collectionType,
-          sourceLabel: input.sourceLabel,
-          year: input.year,
-          difficulty: input.difficulty,
-          durationMinutes: input.durationMinutes,
-          isFree: input.isFree,
-          status: input.status,
-          publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
-          tags: input.tags,
-          createdById: actor.id,
-        },
-      });
+        const test = await tx.ieltsTest.create({
+          data: {
+            slug: toSlug(input.title),
+            title: input.title,
+            subtitle: input.subtitle,
+            description: input.description,
+            categoryId,
+            skill: input.skill,
+            track: input.track,
+            collectionType: input.collectionType,
+            sourceLabel: input.sourceLabel,
+            year: input.year,
+            difficulty: input.difficulty,
+            durationMinutes: input.durationMinutes,
+            isFree: input.isFree,
+            status: input.status,
+            publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
+            tags: input.tags,
+            createdById: actor.id,
+          },
+        });
 
-      const totals = await this.persistSections(tx, test.id, input.sections);
+        const totals = await this.persistSections(tx, test.id, input.sections);
 
-      await tx.ieltsTest.update({
-        where: { id: test.id },
-        data: totals,
-      });
+        await tx.ieltsTest.update({
+          where: { id: test.id },
+          data: totals,
+        });
 
-      return tx.ieltsTest.findUniqueOrThrow({
-        where: { id: test.id },
-        include: fullTestInclude,
-      });
+        return test.id;
+      },
+      { maxWait: 10_000, timeout: 30_000 }
+    );
+
+    const created = await prisma.ieltsTest.findUniqueOrThrow({
+      where: { id: createdId },
+      include: fullTestInclude,
     });
 
     await recordAuditLog({
@@ -303,41 +280,44 @@ export class AdminService {
     const existing = await prisma.ieltsTest.findUnique({ where: { id } });
     if (!existing) throw AppError.notFound('Test not found');
 
-    const updated = await prisma.$transaction(async (tx) => {
-      let totals = {
-        totalQuestions: existing.totalQuestions,
-        totalMarks: existing.totalMarks,
-      };
+    const updated = await prisma.$transaction(
+      async (tx) => {
+        let totals = {
+          totalQuestions: existing.totalQuestions,
+          totalMarks: existing.totalMarks,
+        };
 
-      if (input.sections) {
-        await tx.testSection.deleteMany({ where: { testId: id } });
-        totals = await this.persistSections(tx, id, input.sections);
-      }
+        if (input.sections) {
+          await tx.testSection.deleteMany({ where: { testId: id } });
+          totals = await this.persistSections(tx, id, input.sections);
+        }
 
-      return tx.ieltsTest.update({
-        where: { id },
-        data: {
-          ...(input.title && { title: input.title }),
-          ...(input.subtitle !== undefined && { subtitle: input.subtitle }),
-          ...(input.skill && { skill: input.skill }),
-          ...(input.track && { track: input.track }),
-          ...(input.collectionType && { collectionType: input.collectionType }),
-          ...(input.difficulty && { difficulty: input.difficulty }),
-          ...(input.durationMinutes && { durationMinutes: input.durationMinutes }),
-          ...(input.isFree !== undefined && { isFree: input.isFree }),
-          ...(input.status && {
-            status: input.status,
-            ...(input.status === 'PUBLISHED' && !existing.publishedAt
-              ? { publishedAt: new Date() }
-              : {}),
-          }),
-          ...(input.tags && { tags: input.tags }),
-          ...totals,
-          updatedById: actor.id,
-        },
-        include: fullTestInclude,
-      });
-    });
+        return tx.ieltsTest.update({
+          where: { id },
+          data: {
+            ...(input.title && { title: input.title }),
+            ...(input.subtitle !== undefined && { subtitle: input.subtitle }),
+            ...(input.skill && { skill: input.skill }),
+            ...(input.track && { track: input.track }),
+            ...(input.collectionType && { collectionType: input.collectionType }),
+            ...(input.difficulty && { difficulty: input.difficulty }),
+            ...(input.durationMinutes && { durationMinutes: input.durationMinutes }),
+            ...(input.isFree !== undefined && { isFree: input.isFree }),
+            ...(input.status && {
+              status: input.status,
+              ...(input.status === 'PUBLISHED' && !existing.publishedAt
+                ? { publishedAt: new Date() }
+                : {}),
+            }),
+            ...(input.tags && { tags: input.tags }),
+            ...totals,
+            updatedById: actor.id,
+          },
+          include: fullTestInclude,
+        });
+      },
+      { maxWait: 10_000, timeout: 30_000 }
+    );
 
     await recordAuditLog({
       actorId: actor.id,
@@ -404,75 +384,78 @@ export class AdminService {
     });
     if (!section) throw AppError.notFound('Test section not found');
 
-    const created = await prisma.$transaction(async (tx) => {
-      const groupCount = await tx.questionGroup.count({ where: { sectionId } });
-      const createdGroup = await tx.questionGroup.create({
-        data: {
-          sectionId,
-          title: grp.title,
-          instruction: grp.instruction,
-          type: grp.type as QuestionType,
-          startNumber: grp.startNumber,
-          endNumber: grp.endNumber,
-          order: groupCount + 1,
-          sharedOptionsJson: (grp.sharedOptions ?? null) as Prisma.InputJsonValue,
-          sharedContextHtml: grp.sharedContextHtml,
-          diagramImageUrl: grp.diagramImageUrl,
-        },
-      });
-
-      let qOrder = 1;
-      for (const q of grp.questions) {
-        const question = await tx.question.create({
-          data: {
-            type: q.type as QuestionType,
-            prompt: q.prompt,
-            wordLimit: q.wordLimit,
-            maxSelections: q.maxSelections,
-            defaultMarks: q.marks || 1,
-            evidenceParagraph: q.evidenceParagraph,
-            explanation: q.explanation,
-            options: q.options?.length
-              ? {
-                  create: q.options.map((o, idx) => ({
-                    label: o.label,
-                    text: o.text,
-                    order: idx + 1,
-                  })),
-                }
-              : undefined,
-            answerKey: {
-              create: { correctAnswersJson: (q.correctAnswers ?? []) as Prisma.InputJsonValue },
-            },
-          },
-        });
-        await tx.testQuestion.create({
+    const created = await prisma.$transaction(
+      async (tx) => {
+        const groupCount = await tx.questionGroup.count({ where: { sectionId } });
+        const createdGroup = await tx.questionGroup.create({
           data: {
             sectionId,
-            groupId: createdGroup.id,
-            questionId: question.id,
-            questionNumber: q.questionNumber,
-            displayOrder: qOrder++,
-            marksOverride: q.marks || 1,
+            title: grp.title,
+            instruction: grp.instruction,
+            type: grp.type as QuestionType,
+            startNumber: grp.startNumber,
+            endNumber: grp.endNumber,
+            order: groupCount + 1,
+            sharedOptionsJson: (grp.sharedOptions ?? null) as Prisma.InputJsonValue,
+            sharedContextHtml: grp.sharedContextHtml,
+            diagramImageUrl: grp.diagramImageUrl,
           },
         });
-      }
 
-      const counts = await tx.testQuestion.aggregate({
-        where: { section: { testId } },
-        _count: { id: true },
-        _sum: { marksOverride: true },
-      });
-      await tx.ieltsTest.update({
-        where: { id: testId },
-        data: {
-          totalQuestions: counts._count.id,
-          totalMarks: counts._sum.marksOverride ?? counts._count.id,
-          updatedById: actor.id,
-        },
-      });
-      return createdGroup;
-    });
+        let qOrder = 1;
+        for (const q of grp.questions) {
+          const question = await tx.question.create({
+            data: {
+              type: q.type as QuestionType,
+              prompt: q.prompt,
+              wordLimit: q.wordLimit,
+              maxSelections: q.maxSelections,
+              defaultMarks: q.marks || 1,
+              evidenceParagraph: q.evidenceParagraph,
+              explanation: q.explanation,
+              options: q.options?.length
+                ? {
+                    create: q.options.map((o, idx) => ({
+                      label: o.label,
+                      text: o.text,
+                      order: idx + 1,
+                    })),
+                  }
+                : undefined,
+              answerKey: {
+                create: { correctAnswersJson: (q.correctAnswers ?? []) as Prisma.InputJsonValue },
+              },
+            },
+          });
+          await tx.testQuestion.create({
+            data: {
+              sectionId,
+              groupId: createdGroup.id,
+              questionId: question.id,
+              questionNumber: q.questionNumber,
+              displayOrder: qOrder++,
+              marksOverride: q.marks || 1,
+            },
+          });
+        }
+
+        const counts = await tx.testQuestion.aggregate({
+          where: { section: { testId } },
+          _count: { id: true },
+          _sum: { marksOverride: true },
+        });
+        await tx.ieltsTest.update({
+          where: { id: testId },
+          data: {
+            totalQuestions: counts._count.id,
+            totalMarks: counts._sum.marksOverride ?? counts._count.id,
+            updatedById: actor.id,
+          },
+        });
+        return createdGroup;
+      },
+      { maxWait: 10_000, timeout: 30_000 }
+    );
 
     return created;
   }

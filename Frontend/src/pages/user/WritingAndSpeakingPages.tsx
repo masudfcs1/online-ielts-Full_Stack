@@ -397,7 +397,9 @@ export function UserSpeakingPage() {
   const [aiExaminerTurn, { isLoading: askingExaminer }] = useAiExaminerTurnMutation();
 
   const topics = topicsData?.data ?? (previewSample ? DEMO_SPEAKING_TOPICS : []);
-  const activeTopic = topics[0];
+  const [selectedTopicId, setSelectedTopicId] = useState('');
+  const [showSampleAnswer, setShowSampleAnswer] = useState(false);
+  const activeTopic = topics.find((t) => t.id === selectedTopicId) ?? topics[0];
   const [partIdx, setPartIdx] = useState(0);
   const [captured, setCaptured] = useState<{ blob: Blob; durationSeconds: number; transcript: string } | null>(null);
   const [examinerTranscript, setExaminerTranscript] = useState('');
@@ -460,6 +462,24 @@ export function UserSpeakingPage() {
         onToggleSamplePreview={() => setPreviewSample((p) => !p)}
       />
 
+      {topics.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {topics.map((t) => (
+            <Button
+              key={t.id}
+              size="sm"
+              variant={t.id === activeTopic?.id ? 'secondary' : 'outline'}
+              onClick={() => {
+                setSelectedTopicId(t.id);
+                setPartIdx(0);
+              }}
+            >
+              {t.title}
+            </Button>
+          ))}
+        </div>
+      )}
+
       {activeTopic && activePart && (
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2">
@@ -494,6 +514,29 @@ export function UserSpeakingPage() {
                         <li key={b}>{b}</li>
                       ))}
                     </ul>
+                  )}
+                  {activePart.sampleAnswer && (
+                    <div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowSampleAnswer((prev) => !prev)}
+                      >
+                        {showSampleAnswer
+                          ? 'Hide Sample Band 8.5 Answer'
+                          : 'View Sample Band 8.5 Answer'}
+                      </Button>
+                      {showSampleAnswer && (
+                        <div className="mt-2.5 rounded-lg border border-mint-200 bg-mint-50/40 p-3 text-xs text-slate-800 space-y-1.5">
+                          <p>{activePart.sampleAnswer}</p>
+                          {activePart.keyVocabulary && activePart.keyVocabulary.length > 0 && (
+                            <p className="text-[11px] font-semibold text-mint-800">
+                              Key Vocabulary: {activePart.keyVocabulary.join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </CardContent>
               </Card>

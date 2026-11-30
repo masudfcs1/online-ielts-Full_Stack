@@ -71,18 +71,23 @@ export class GamificationService {
   }
 
   async evaluateMilestones(db: TxClient, userId: number): Promise<void> {
-    const [completedAttempts, streak, achievements] = await Promise.all([
-      db.testAttempt.count({ where: { userId, status: { in: ['SUBMITTED', 'EVALUATED'] } } }),
-      db.userStreak.findUnique({ where: { userId } }),
-      db.achievement.findMany(),
-    ]);
+    const completedAttempts = await db.testAttempt.count({
+      where: { userId, status: { in: ['SUBMITTED', 'EVALUATED'] } },
+    });
+    const streak = await db.userStreak.findUnique({ where: { userId } });
+    const writingCount = await db.writingSubmission.count({ where: { userId } });
+    const achievements = await db.achievement.findMany();
 
     for (const ach of achievements) {
       let progress = 0;
       if (ach.code === 'FIRST_MOCK') progress = Math.min(ach.progressTarget, completedAttempts);
       else if (ach.code === 'STREAK_7') {
         progress = Math.min(ach.progressTarget, streak?.currentStreak ?? 0);
-      } else continue;
+      } else if (ach.code === 'WRITING_PRO') {
+        progress = Math.min(ach.progressTarget, writingCount);
+      } else {
+        continue;
+      }
 
       const unlocked = progress >= ach.progressTarget;
       await db.userAchievement.upsert({

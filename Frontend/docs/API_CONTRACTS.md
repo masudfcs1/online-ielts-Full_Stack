@@ -30,9 +30,9 @@ The frontend integrates directly with the provided Node.js / Express / Prisma / 
 
 ---
 
-## 2. Documented Required Backend Endpoints (Not Yet Implemented in `/Backend`)
+## 2. Live IELTS & Operations Backend Endpoints (`/Backend`)
 
-All endpoints below have strongly typed RTK Query hooks ready in `src/services/api/`. Every endpoint expects the standard backend JSON envelope:
+All endpoints below are implemented in `/Backend/src/modules/*`, persisted in PostgreSQL via Prisma ORM, and connected to `src/services/api/`. Every endpoint returns the standard backend JSON envelope:
 
 ```json
 {
@@ -87,3 +87,15 @@ All endpoints below have strongly typed RTK Query hooks ready in `src/services/a
 - `GET / PUT /api/v1/superadmin/permissions`, `POST / PATCH /api/v1/superadmin/plans`
 - `GET /api/v1/superadmin/audit-logs`, `GET /api/v1/superadmin/activity-history`
 - `GET / PATCH /api/v1/superadmin/settings/platform`, `/ai`, `/security`
+
+---
+
+## 3. Alias Routes & Third-Party Provider Notes
+
+- Alias routes also served by `/Backend/src/routes/index.ts`:
+  - `GET /api/v1/dashboard/user`, `/api/v1/dashboard/admin`, `/api/v1/dashboard/superadmin`, `/api/v1/users/me/analytics`
+  - `GET /api/v1/reading/tests`, `/api/v1/reading/tests/:id`, `/api/v1/listening/tests`, `/api/v1/listening/tests/:id`
+  - `GET /api/v1/previous-tests`, `/api/v1/question-types`, `/api/v1/question-drills`, `/api/v1/writing/tasks`, `/api/v1/mock-tests`, `/api/v1/mock-tests/:id`
+- Optional third-party environment credentials in `Backend/.env`:
+  - `GEMINI_API_KEY` or `OPENAI_API_KEY` (plus `AI_MODEL`): required for live AI evaluation (`POST /writing/evaluate`, `POST /writing/rewrite`, `POST /speaking/evaluate` AI rubric feedback, `POST /speaking/ai-examiner/turn`, `POST /ai-tutor/chat`). Without keys configured, submissions/recordings are persisted cleanly in PostgreSQL and AI-only generation/evaluation endpoints return HTTP `503` without fabricating scores.
+  - External payment gateway credentials (bKash/Nagad/Paddle): paid checkouts create `PENDING` `PaymentTransaction` records in PostgreSQL; free-plan enrollment activates immediately without fabricating paid gateway confirmation.

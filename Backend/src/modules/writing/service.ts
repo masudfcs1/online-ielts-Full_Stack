@@ -140,29 +140,32 @@ export class WritingService {
     const prompt = await prisma.writingPrompt.findUnique({ where: { id: input.promptId } });
     if (!prompt) throw AppError.notFound('Writing prompt not found');
 
-    const submission = await prisma.$transaction(async (tx) => {
-      const sub = await tx.writingSubmission.create({
-        data: {
+    const submission = await prisma.$transaction(
+      async (tx) => {
+        const sub = await tx.writingSubmission.create({
+          data: {
+            userId,
+            promptId: prompt.id,
+            contentHtml: input.contentHtml,
+            plainText: input.plainText,
+            wordCount: input.wordCount,
+            durationSeconds: input.durationSeconds,
+            status: 'SUBMITTED',
+          },
+        });
+
+        await gamificationService.awardXp(tx, {
           userId,
-          promptId: prompt.id,
-          contentHtml: input.contentHtml,
-          plainText: input.plainText,
-          wordCount: input.wordCount,
-          durationSeconds: input.durationSeconds,
-          status: 'SUBMITTED',
-        },
-      });
+          amount: 80,
+          sourceType: 'WRITING_SUBMISSION',
+          sourceId: sub.id,
+          description: `Submitted writing task: ${prompt.title}`,
+        });
 
-      await gamificationService.awardXp(tx, {
-        userId,
-        amount: 80,
-        sourceType: 'WRITING_SUBMISSION',
-        sourceId: sub.id,
-        description: `Submitted writing task: ${prompt.title}`,
-      });
-
-      return sub;
-    });
+        return sub;
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
 
     if (!input.requestAiEvaluation || !aiProviderService.isConfigured()) {
       return {

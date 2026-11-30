@@ -42,7 +42,7 @@ export type FullTestRecord = Prisma.IeltsTestGetPayload<{
   include: typeof fullTestInclude;
 }>;
 
-interface OptionShape {
+export interface OptionShape {
   id: string;
   label: string;
   text: string;

@@ -326,6 +326,7 @@ export function DemoWritingPage() {
 export function DemoSpeakingPage() {
   const topic = DEMO_SPEAKING_TOPICS[0];
   const [partIdx, setPartIdx] = useState(0);
+  const [showSample, setShowSample] = useState(false);
   const part = topic.parts[partIdx];
 
   return (
@@ -364,6 +365,23 @@ export function DemoSpeakingPage() {
                     <li key={b}>{b}</li>
                   ))}
                 </ul>
+              )}
+              {part.sampleAnswer && (
+                <div>
+                  <Button size="sm" variant="outline" onClick={() => setShowSample((s) => !s)}>
+                    {showSample ? 'Hide Sample Band 8.5 Answer' : 'View Sample Band 8.5 Answer'}
+                  </Button>
+                  {showSample && (
+                    <div className="mt-2.5 rounded-lg border border-mint-200 bg-mint-50/40 p-3 text-xs text-slate-800 space-y-1.5">
+                      <p>{part.sampleAnswer}</p>
+                      {part.keyVocabulary && part.keyVocabulary.length > 0 && (
+                        <p className="text-[11px] font-semibold text-mint-800">
+                          Key Vocabulary: {part.keyVocabulary.join(' · ')}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </CardContent>
           </Card>

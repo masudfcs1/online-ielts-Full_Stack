@@ -313,13 +313,43 @@ export function UserResultsPage() {
               Band {activeResult.overallBand.toFixed(1)}
             </span>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {activeResult.skillBreakdown.map((sk) => (
-              <div key={sk.skill} className="rounded-lg bg-white border border-slate-200 p-3">
-                <p className="text-xs text-slate-500">{sk.skill}</p>
-                <p className="text-xl font-mono font-bold text-slate-900">{sk.estimatedBand.toFixed(1)}</p>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {activeResult.skillBreakdown.map((sk) => (
+                <div key={sk.skill} className="rounded-lg bg-white border border-slate-200 p-3">
+                  <p className="text-xs text-slate-500">{sk.skill}</p>
+                  <p className="text-xl font-mono font-bold text-slate-900">{sk.estimatedBand.toFixed(1)}</p>
+                </div>
+              ))}
+            </div>
+            {activeResult.questionResults && activeResult.questionResults.length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-brand-100">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Question-by-Question Review &amp; Explanations
+                </h3>
+                {activeResult.questionResults.map((qr) => (
+                  <div key={qr.questionId} className="rounded-lg bg-white border border-slate-200 p-3 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-900">
+                        Q{qr.questionNumber}: {qr.prompt}
+                      </span>
+                      <Badge tone={qr.isCorrect ? 'mint' : 'red'}>
+                        {qr.isCorrect ? 'Correct' : 'Incorrect'}
+                      </Badge>
+                    </div>
+                    <p className="text-slate-600">
+                      Your answer:{' '}
+                      <strong className="font-mono">
+                        {Array.isArray(qr.userAnswer) ? qr.userAnswer.join(', ') : qr.userAnswer || '—'}
+                      </strong>{' '}
+                      · Accepted:{' '}
+                      <strong className="font-mono text-mint-700">{qr.correctAnswers.join(' / ')}</strong>
+                    </p>
+                    <p className="text-slate-500">{qr.explanation}</p>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </CardContent>
         </Card>
       )}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { BookOpen, Clock, Eye, Layers, Play, Puzzle, Search } from 'lucide-react';
 import {
@@ -254,56 +254,99 @@ export function TestLibraryPage({
 }
 
 export function QuestionDrillsPage() {
-  const drillTypes: Array<{
+  const { data } = useGetTestsQuery({ limit: 50 });
+  const liveTests = data?.data || [];
+
+  const drillCatalog: Array<{
     type: QuestionType;
     skill: 'READING' | 'LISTENING';
-    count: number;
     desc: string;
   }> = [
-    { type: 'MATCHING_HEADINGS', skill: 'READING', count: 24, desc: 'Identify paragraph main ideas & avoid distractor headings.' },
-    { type: 'TRUE_FALSE_NOT_GIVEN', skill: 'READING', count: 30, desc: 'Distinguish explicit contradictions from unstated assumptions.' },
-    { type: 'MULTIPLE_CHOICE', skill: 'READING', count: 22, desc: 'Eliminate close distractors using paragraph evidence.' },
-    { type: 'SUMMARY_COMPLETION', skill: 'READING', count: 18, desc: 'Adhere strictly to NO MORE THAN TWO WORDS grammar constraints.' },
-    { type: 'FORM_COMPLETION', skill: 'LISTENING', count: 20, desc: 'Capture exact spellings, dates, postcodes, and currency.' },
-    { type: 'MAP_DIAGRAM_LABELLING', skill: 'LISTENING', count: 14, desc: 'Follow spatial prepositions and compass directions.' },
+    { type: 'MATCHING_HEADINGS', skill: 'READING', desc: 'Identify paragraph main ideas & avoid distractor headings.' },
+    { type: 'TRUE_FALSE_NOT_GIVEN', skill: 'READING', desc: 'Distinguish explicit contradictions from unstated assumptions.' },
+    { type: 'YES_NO_NOT_GIVEN', skill: 'READING', desc: 'Evaluate writer claims and attitudes accurately.' },
+    { type: 'MULTIPLE_CHOICE', skill: 'READING', desc: 'Eliminate close distractors using paragraph evidence.' },
+    { type: 'MULTIPLE_SELECTION', skill: 'READING', desc: 'Pick exact multiple valid answers within limit constraints.' },
+    { type: 'MATCHING_INFORMATION', skill: 'READING', desc: 'Locate exact paragraph numbers containing specific facts.' },
+    { type: 'MATCHING_FEATURES', skill: 'READING', desc: 'Connect named researchers or coordinators with statements.' },
+    { type: 'MATCHING_SENTENCE_ENDINGS', skill: 'READING', desc: 'Complete split academic claims grammatically & logically.' },
+    { type: 'SUMMARY_COMPLETION', skill: 'READING', desc: 'Adhere strictly to NO MORE THAN TWO WORDS grammar constraints.' },
+    { type: 'SENTENCE_COMPLETION', skill: 'READING', desc: 'Extract verbatim words fitting grammar slots.' },
+    { type: 'NOTE_COMPLETION', skill: 'READING', desc: 'Fill concise study notes directly from source passages.' },
+    { type: 'TABLE_COMPLETION', skill: 'READING', desc: 'Populate comparative columns and numeric thresholds.' },
+    { type: 'FLOW_CHART_COMPLETION', skill: 'READING', desc: 'Follow technical sequence stages and causal steps.' },
+    { type: 'DIAGRAM_LABEL_COMPLETION', skill: 'READING', desc: 'Label mechanical or natural stages precisely.' },
+    { type: 'SHORT_ANSWER', skill: 'READING', desc: 'Write factual short answers within strict word limits.' },
+    { type: 'LIST_SELECTION', skill: 'READING', desc: 'Select target details from structured option banks.' },
+    { type: 'FORM_COMPLETION', skill: 'LISTENING', desc: 'Capture exact spellings, dates, postcodes, and currency.' },
+    { type: 'MAP_DIAGRAM_LABELLING', skill: 'LISTENING', desc: 'Follow spatial prepositions and compass directions.' },
   ];
+
+  const getQuestionCountForType = (qType: QuestionType): number => {
+    let count = 0;
+    for (const t of liveTests) {
+      for (const s of t.sections) {
+        for (const g of s.questionGroups) {
+          count += g.questions.filter((q) => q.type === qType).length;
+        }
+      }
+    }
+    return count;
+  };
+
+  const resolveDrillTarget = (skill: 'READING' | 'LISTENING', qType: QuestionType) => {
+    const matchedDrill = liveTests.find(
+      (t) =>
+        t.collectionType === 'QUESTION_DRILL' &&
+        t.sections.some((s) => s.questionGroups.some((g) => g.questions.some((q) => q.type === qType)))
+    );
+    const matchedAny =
+      matchedDrill ||
+      liveTests.find((t) =>
+        t.sections.some((s) => s.questionGroups.some((g) => g.questions.some((q) => q.type === qType)))
+      ) ||
+      liveTests.find((t) => t.skill === skill);
+
+    const targetId =
+      matchedAny?.id || (skill === 'LISTENING' ? DEMO_LISTENING_TEST.id : DEMO_READING_TEST.id);
+    const resolvedSkill = matchedAny?.skill === 'LISTENING' ? 'listening' : skill === 'LISTENING' && !matchedAny ? 'listening' : 'reading';
+    return `/app/${resolvedSkill}/${targetId}/practice?mode=DRILL&qtype=${qType}`;
+  };
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900">Question-Type Drills</h1>
         <p className="text-sm text-slate-600">
-          Target specific Reading &amp; Listening question formats individually to eliminate weak areas.
+          Target all 18 IELTS Reading &amp; Listening question formats individually to eliminate weak areas.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {drillTypes.map((d) => (
-          <Card key={d.type}>
-            <CardContent className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <Badge tone="brand">{d.skill}</Badge>
-                <span className="text-xs font-mono text-slate-500">{d.count} exercises</span>
-              </div>
-              <h2 className="text-base font-bold text-slate-900">
-                {QUESTION_TYPE_LABELS[d.type]} Practice
-              </h2>
-              <p className="text-xs text-slate-600">{d.desc}</p>
-              <Link
-                to={
-                  d.skill === 'LISTENING'
-                    ? `/app/listening/${DEMO_LISTENING_TEST.id}/practice?mode=DRILL&qtype=${d.type}`
-                    : `/app/reading/${DEMO_READING_TEST.id}/practice?mode=DRILL&qtype=${d.type}`
-                }
-                className="block pt-2"
-              >
-                <Button size="sm" variant="outline" className="w-full">
-                  Launch Drill Session
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        ))}
+        {drillCatalog.map((d) => {
+          const liveCount = getQuestionCountForType(d.type);
+          return (
+            <Card key={d.type}>
+              <CardContent className="p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <Badge tone="brand">{d.skill}</Badge>
+                  <span className="text-xs font-mono text-slate-500">
+                    {liveCount > 0 ? `${liveCount} live Qs` : 'Demo fixture'}
+                  </span>
+                </div>
+                <h2 className="text-base font-bold text-slate-900">
+                  {QUESTION_TYPE_LABELS[d.type]} Practice
+                </h2>
+                <p className="text-xs text-slate-600">{d.desc}</p>
+                <Link to={resolveDrillTarget(d.skill, d.type)} className="block pt-2">
+                  <Button size="sm" variant="outline" className="w-full">
+                    Launch Drill Session
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );
@@ -323,6 +366,16 @@ export function ExamSessionPage() {
 
   const [previewSample, setPreviewSample] = useState(false);
   const [localResult, setLocalResult] = useState<TestAttemptResult | null>(null);
+
+  useEffect(() => {
+    if (data?.data?.id && !attemptData?.data?.id) {
+      void startAttempt({
+        testId: data.data.id,
+        mode,
+        track: data.data.track,
+      });
+    }
+  }, [data?.data?.id, data?.data?.track, attemptData?.data?.id, mode, startAttempt]);
 
   const fallbackFixture = id?.includes('listening') ? DEMO_LISTENING_TEST : DEMO_READING_TEST;
   const activeTest = data?.data ?? (previewSample ? fallbackFixture : undefined);

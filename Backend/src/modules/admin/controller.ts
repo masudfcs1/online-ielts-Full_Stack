@@ -57,7 +57,7 @@ export class AdminController {
     return sendSuccess(res, 'Question group added', data, undefined, 201);
   });
 
-  uploadMedia = catchAsync((req: Request, res: Response, _next: NextFunction) => {
+  uploadMedia = (req: Request, res: Response, _next: NextFunction): Response => {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
     }
@@ -67,7 +67,7 @@ export class AdminController {
       filename: req.file.filename,
       mimeType: req.file.mimetype,
     });
-  });
+  };
 
   createCategory = catchAsync(async (req: Request, res: Response, _next: NextFunction) => {
     const data = await adminService.createCategory(

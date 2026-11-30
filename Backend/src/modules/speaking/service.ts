@@ -65,29 +65,32 @@ export class SpeakingService {
     const topic = await prisma.speakingTopic.findUnique({ where: { id: input.topicId } });
     if (!topic) throw AppError.notFound('Speaking topic not found');
 
-    const attempt = await prisma.$transaction(async (tx) => {
-      const rec = await tx.speakingAttempt.create({
-        data: {
+    const attempt = await prisma.$transaction(
+      async (tx) => {
+        const rec = await tx.speakingAttempt.create({
+          data: {
+            userId,
+            topicId: topic.id,
+            part: input.part,
+            audioUrl: input.audioUrl,
+            durationSeconds: input.durationSeconds,
+            transcript: input.transcript,
+            status: 'SUBMITTED',
+          },
+        });
+
+        await gamificationService.awardXp(tx, {
           userId,
-          topicId: topic.id,
-          part: input.part,
-          audioUrl: input.audioUrl,
-          durationSeconds: input.durationSeconds,
-          transcript: input.transcript,
-          status: 'SUBMITTED',
-        },
-      });
+          amount: 80,
+          sourceType: 'SPEAKING_ATTEMPT',
+          sourceId: rec.id,
+          description: `Completed speaking practice: ${topic.title}`,
+        });
 
-      await gamificationService.awardXp(tx, {
-        userId,
-        amount: 80,
-        sourceType: 'SPEAKING_ATTEMPT',
-        sourceId: rec.id,
-        description: `Completed speaking practice: ${topic.title}`,
-      });
-
-      return rec;
-    });
+        return rec;
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
 
     if (!aiProviderService.isConfigured() || !input.transcript) {
       return {

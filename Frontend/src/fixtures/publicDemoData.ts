@@ -412,11 +412,23 @@ export const DEMO_WRITING_PROMPTS: WritingPromptItem[] = [
     taskType: 'TASK_1_ACADEMIC',
     track: 'ACADEMIC',
     prompt:
-      'Summarize the shifts in renewable electricity generation across four grid regions between 2015 and 2025. Highlight main trends, peak shares, and notable comparisons where relevant.',
+      'Summarize the shifts in renewable electricity generation across four grid regions between 2015 and 2025: Metro Grid coal fell from 68% to 39% while wind+solar climbed from 9% to 38%; North Grid solar jumped from 6% to 34%; Delta Grid remained hydro-anchored near 42%; Island Grid stayed steady near 55% geothermal.',
     minWords: 150,
     recommendedMinutes: 20,
     difficulty: 'INTERMEDIATE',
     tags: ['Bar Chart', 'Data Comparison'],
+    modelAnswers: [
+      {
+        id: 'model-w2',
+        promptId: 'demo-writing-t1-ac',
+        targetBand: 8.5,
+        title: 'Band 8.5 Model Report — Clean Grouping & Contrast',
+        contentHtml:
+          '<p>The dataset illustrates shifts in clean electricity share across four regional grids between 2015 and 2025.</p><p>Overall, solar and wind grew markedly across industrial grids, whereas hydro and geothermal anchored steady generation in Delta and Island regions.</p><p>Metro Grid recorded the steepest shift away from coal (68% down to 39%), as combined wind and solar surged over fourfold from 9% to 38%. In North Grid, solar rose nearly sixfold from 6% to 34%. Conversely, Island Grid remained steady near 55% geothermal output and Delta Grid maintained roughly 42% hydro capacity.</p>',
+        examinerNotes: 'Strong macro overview paired with selective numerical comparisons.',
+        keyVocabulary: ['over fourfold', 'anchored steady generation', 'steepest shift'],
+      },
+    ],
   },
   {
     id: 'demo-writing-t1-gt',
@@ -429,6 +441,18 @@ export const DEMO_WRITING_PROMPTS: WritingPromptItem[] = [
     recommendedMinutes: 20,
     difficulty: 'FOUNDATION',
     tags: ['Formal Letter', 'General Training'],
+    modelAnswers: [
+      {
+        id: 'model-w3',
+        promptId: 'demo-writing-t1-gt',
+        targetBand: 8.5,
+        title: 'Band 8.5 Formal Letter — Purposeful & Solution-Oriented',
+        contentHtml:
+          '<p>Dear Ms. Rahman,</p><p>I am writing to request flexible scheduling on Thursday afternoons for the next twelve weeks to attend an accredited Data Analytics seminar between 3:00 PM and 5:00 PM.</p><p>The course covers automated quality dashboards that will streamline our monthly client audits. Tariq Hasan has agreed to handle urgent escalations during those two hours, and I will extend my Monday and Wednesday shifts until 6:30 PM in exchange.</p><p>Thank you for considering this temporary arrangement.</p><p>Yours sincerely,<br/>Nadia Karim</p>',
+        examinerNotes: 'Covers every prompt instruction politely and clearly.',
+        keyVocabulary: ['accredited seminar', 'streamline', 'temporary arrangement'],
+      },
+    ],
   },
 ];
 
@@ -569,6 +593,9 @@ export const DEMO_SPEAKING_TOPICS: SpeakingTopicSet[] = [
           'Which digital tools help you organize your daily schedule?',
           'Has your study routine changed much over the last two years?',
         ],
+        sampleAnswer:
+          'I prefer a quiet library reading room during mock practice because the calm environment keeps distractions away. To organize tasks daily, I use a digital calendar paired with spaced-repetition flashcards.',
+        keyVocabulary: ['reading room', 'spaced-repetition', 'distractions'],
       },
       {
         part: 2,
@@ -583,6 +610,9 @@ export const DEMO_SPEAKING_TOPICS: SpeakingTopicSet[] = [
           'What challenges you faced initially',
           'And explain why this skill remains valuable to you today.',
         ],
+        sampleAnswer:
+          'Earlier this year I taught myself data visualization using Python charts. Initially the syntax felt like a steep learning curve after workdays, yet practicing twenty minutes daily on real city datasets helped me automate team dashboards effortlessly.',
+        keyVocabulary: ['steep learning curve', 'syntax', 'automate dashboards'],
       },
       {
         part: 3,
@@ -594,6 +624,9 @@ export const DEMO_SPEAKING_TOPICS: SpeakingTopicSet[] = [
           'Do you think online degrees will ever hold the same prestige as traditional campus universities?',
           'How should teachers adapt when students have instant access to AI tutors?',
         ],
+        sampleAnswer:
+          'Rather than forbidding AI tools, educators should pivot toward oral project defences and real-world case analysis where learners explain their reasoning live.',
+        keyVocabulary: ['pivot toward', 'oral defence', 'real-world analysis'],
       },
     ],
   },

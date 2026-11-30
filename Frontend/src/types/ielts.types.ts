@@ -304,6 +304,8 @@ export interface SpeakingPartPrompt {
   speakTimeSeconds: number;
   questions: string[];
   cueCardBullets?: string[];
+  sampleAnswer?: string;
+  keyVocabulary?: string[];
 }
 
 export interface SpeakingEvaluationResult {

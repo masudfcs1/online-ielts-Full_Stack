@@ -67,76 +67,79 @@ export class LearningService {
       throw AppError.badRequest('Invalid exam date');
     }
 
-    const plan = await prisma.$transaction(async (tx) => {
-      await tx.studyPlan.updateMany({
-        where: { userId, status: 'ACTIVE' },
-        data: { status: 'ARCHIVED' },
-      });
+    const plan = await prisma.$transaction(
+      async (tx) => {
+        await tx.studyPlan.updateMany({
+          where: { userId, status: 'ACTIVE' },
+          data: { status: 'ARCHIVED' },
+        });
 
-      const taskBlueprints: Array<{
-        scheduledDate: string;
-        title: string;
-        description: string;
-        skill: IeltsSkill;
-        estimatedMinutes: number;
-        targetRoute: string;
-        priority: string;
-      }> = [
-        {
-          scheduledDate: 'Day 1',
-          title: 'Reading Practice & Question Drills',
-          description: 'Build speed on TFNG and Matching Headings.',
-          skill: 'READING',
-          estimatedMinutes: Math.max(15, Math.round(config.dailyMinutes * 0.4)),
-          targetRoute: '/app/reading',
-          priority: 'HIGH',
-        },
-        {
-          scheduledDate: 'Day 2',
-          title: 'Listening Section 1–4 Accuracy Session',
-          description: 'Practice form completion and map labelling.',
-          skill: 'LISTENING',
-          estimatedMinutes: Math.max(15, Math.round(config.dailyMinutes * 0.4)),
-          targetRoute: '/app/listening',
-          priority: 'HIGH',
-        },
-        {
-          scheduledDate: 'Day 3',
-          title: `Writing (${config.track === 'GENERAL_TRAINING' ? 'Letter & Essay' : 'Academic Task 1 & 2'})`,
-          description: 'Draft timed essay and compare against Band 8+ model.',
-          skill: 'WRITING',
-          estimatedMinutes: Math.max(20, Math.round(config.dailyMinutes * 0.5)),
-          targetRoute: '/app/writing',
-          priority: 'HIGH',
-        },
-        {
-          scheduledDate: 'Day 4',
-          title: 'Speaking Part 2 Cue Card Fluency',
-          description: 'Record 2-minute monologue and review fluency pacing.',
-          skill: 'SPEAKING',
-          estimatedMinutes: 20,
-          targetRoute: '/app/speaking',
-          priority: 'MEDIUM',
-        },
-      ].filter((t) => config.preferredSkills.includes(t.skill as Exclude<IeltsSkill, 'FULL_MOCK'>));
-
-      return tx.studyPlan.create({
-        data: {
-          userId,
-          currentBand: config.currentBand,
-          targetBand: config.targetBand,
-          track: config.track,
-          examDate: examDateObj,
-          dailyMinutes: config.dailyMinutes,
-          preferredSkills: config.preferredSkills,
-          status: 'ACTIVE',
-          tasks: {
-            create: taskBlueprints,
+        const taskBlueprints: Array<{
+          scheduledDate: string;
+          title: string;
+          description: string;
+          skill: IeltsSkill;
+          estimatedMinutes: number;
+          targetRoute: string;
+          priority: string;
+        }> = [
+          {
+            scheduledDate: 'Day 1',
+            title: 'Reading Practice & Question Drills',
+            description: 'Build speed on TFNG and Matching Headings.',
+            skill: IeltsSkill.READING,
+            estimatedMinutes: Math.max(15, Math.round(config.dailyMinutes * 0.4)),
+            targetRoute: '/app/reading',
+            priority: 'HIGH',
           },
-        },
-        include: { tasks: true },
-      });
-    });
+          {
+            scheduledDate: 'Day 2',
+            title: 'Listening Section 1–4 Accuracy Session',
+            description: 'Practice form completion and map labelling.',
+            skill: IeltsSkill.LISTENING,
+            estimatedMinutes: Math.max(15, Math.round(config.dailyMinutes * 0.4)),
+            targetRoute: '/app/listening',
+            priority: 'HIGH',
+          },
+          {
+            scheduledDate: 'Day 3',
+            title: `Writing (${config.track === 'GENERAL_TRAINING' ? 'Letter & Essay' : 'Academic Task 1 & 2'})`,
+            description: 'Draft timed essay and compare against Band 8+ model.',
+            skill: IeltsSkill.WRITING,
+            estimatedMinutes: Math.max(20, Math.round(config.dailyMinutes * 0.5)),
+            targetRoute: '/app/writing',
+            priority: 'HIGH',
+          },
+          {
+            scheduledDate: 'Day 4',
+            title: 'Speaking Part 2 Cue Card Fluency',
+            description: 'Record 2-minute monologue and review fluency pacing.',
+            skill: IeltsSkill.SPEAKING,
+            estimatedMinutes: 20,
+            targetRoute: '/app/speaking',
+            priority: 'MEDIUM',
+          },
+        ].filter((t) => config.preferredSkills.some((s) => s === t.skill));
+
+        return tx.studyPlan.create({
+          data: {
+            userId,
+            currentBand: config.currentBand,
+            targetBand: config.targetBand,
+            track: config.track,
+            examDate: examDateObj,
+            dailyMinutes: config.dailyMinutes,
+            preferredSkills: config.preferredSkills,
+            status: 'ACTIVE',
+            tasks: {
+              create: taskBlueprints,
+            },
+          },
+          include: { tasks: true },
+        });
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
 
     return this.formatStudyPlan(plan);
   }
@@ -150,21 +153,24 @@ export class LearningService {
       throw AppError.notFound('Study plan task not found');
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.studyPlanTask.update({
-        where: { id: taskId },
-        data: { completed, completedAt: completed ? new Date() : null },
-      });
-      if (completed) {
-        await gamificationService.awardXp(tx, {
-          userId,
-          amount: 30,
-          sourceType: 'STUDY_TASK',
-          sourceId: taskId,
-          description: `Completed task: ${task.title}`,
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.studyPlanTask.update({
+          where: { id: taskId },
+          data: { completed, completedAt: completed ? new Date() : null },
         });
-      }
-    });
+        if (completed) {
+          await gamificationService.awardXp(tx, {
+            userId,
+            amount: 30,
+            sourceType: 'STUDY_TASK',
+            sourceId: taskId,
+            description: `Completed task: ${task.title}`,
+          });
+        }
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
 
     return this.getStudyPlan(userId);
   }
@@ -184,65 +190,68 @@ export class LearningService {
           ],
         }),
       },
-      include: userId ? { progressRecords: { where: { userId } } } : undefined,
       orderBy: { createdAt: 'desc' },
     });
 
-    return lessons.map((l) => {
-      const progress =
-        'progressRecords' in l && Array.isArray(l.progressRecords)
-          ? l.progressRecords[0]
-          : undefined;
-      return {
-        id: l.id,
-        title: l.title,
-        slug: l.slug,
-        module: l.module,
-        track: l.track,
-        durationMinutes: l.durationMinutes,
-        videoUrl: l.videoUrl ?? undefined,
-        thumbnailUrl: l.thumbnailUrl ?? undefined,
-        summary: l.summary,
-        englishNotesHtml: l.englishNotesHtml,
-        bengaliNotesHtml: l.bengaliNotesHtml ?? undefined,
-        tags: l.tags,
-        isFree: l.isFree,
-        completed: progress?.completed ?? false,
-        status: l.status,
-      };
-    });
+    const progressRows = userId
+      ? await prisma.lessonProgress.findMany({
+          where: { userId, resourceId: { in: lessons.map((l) => l.id) } },
+        })
+      : [];
+    const progressMap = new Map(progressRows.map((p) => [p.resourceId, p.completed]));
+
+    return lessons.map((l) => ({
+      id: l.id,
+      title: l.title,
+      slug: l.slug,
+      module: l.module,
+      track: l.track,
+      durationMinutes: l.durationMinutes,
+      videoUrl: l.videoUrl ?? undefined,
+      thumbnailUrl: l.thumbnailUrl ?? undefined,
+      summary: l.summary,
+      englishNotesHtml: l.englishNotesHtml,
+      bengaliNotesHtml: l.bengaliNotesHtml ?? undefined,
+      tags: l.tags,
+      isFree: l.isFree,
+      completed: progressMap.get(l.id) ?? false,
+      status: l.status,
+    }));
   }
 
   async completeLibraryLesson(userId: number, resourceId: string) {
     const resource = await prisma.learningResource.findUnique({ where: { id: resourceId } });
     if (!resource) throw AppError.notFound('Lesson not found');
 
-    await prisma.$transaction(async (tx) => {
-      await tx.lessonProgress.upsert({
-        where: { userId_resourceId: { userId, resourceId } },
-        create: {
-          userId,
-          resourceId,
-          completed: true,
-          progressPercent: 100,
-          completedAt: new Date(),
-        },
-        update: {
-          completed: true,
-          progressPercent: 100,
-          completedAt: new Date(),
-          lastAccessedAt: new Date(),
-        },
-      });
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.lessonProgress.upsert({
+          where: { userId_resourceId: { userId, resourceId } },
+          create: {
+            userId,
+            resourceId,
+            completed: true,
+            progressPercent: 100,
+            completedAt: new Date(),
+          },
+          update: {
+            completed: true,
+            progressPercent: 100,
+            completedAt: new Date(),
+            lastAccessedAt: new Date(),
+          },
+        });
 
-      await gamificationService.awardXp(tx, {
-        userId,
-        amount: 25,
-        sourceType: 'LIBRARY_LESSON',
-        sourceId: resourceId,
-        description: `Completed lesson: ${resource.title}`,
-      });
-    });
+        await gamificationService.awardXp(tx, {
+          userId,
+          amount: 25,
+          sourceType: 'LIBRARY_LESSON',
+          sourceId: resourceId,
+          description: `Completed lesson: ${resource.title}`,
+        });
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
   }
 
   async getGrammarLessons(
@@ -296,12 +305,18 @@ export class LearningService {
         }),
         ...(filter.savedOnly && userId ? { userWords: { some: { userId, isSaved: true } } } : {}),
       },
-      include: userId ? { userWords: { where: { userId } } } : undefined,
       orderBy: { word: 'asc' },
     });
 
+    const userWords = userId
+      ? await prisma.userVocabulary.findMany({
+          where: { userId, vocabularyId: { in: words.map((w) => w.id) } },
+        })
+      : [];
+    const wordMap = new Map(userWords.map((uw) => [uw.vocabularyId, uw]));
+
     return words.map((w) => {
-      const userState = 'userWords' in w && Array.isArray(w.userWords) ? w.userWords[0] : undefined;
+      const userState = wordMap.get(w.id);
       return {
         id: w.id,
         word: w.word,
@@ -433,19 +448,22 @@ export class LearningService {
       wordCount: number;
     }
   ) {
-    return prisma.$transaction(async (tx) => {
-      const session = await tx.typingSession.create({
-        data: { userId, ...input },
-      });
-      await gamificationService.awardXp(tx, {
-        userId,
-        amount: 20,
-        sourceType: 'TYPING_SESSION',
-        sourceId: session.id,
-        description: `Typing drill: ${input.wpm} WPM (${input.accuracyPercent}%)`,
-      });
-      return session;
-    });
+    return prisma.$transaction(
+      async (tx) => {
+        const session = await tx.typingSession.create({
+          data: { userId, ...input },
+        });
+        await gamificationService.awardXp(tx, {
+          userId,
+          amount: 20,
+          sourceType: 'TYPING_SESSION',
+          sourceId: session.id,
+          description: `Typing drill: ${input.wpm} WPM (${input.accuracyPercent}%)`,
+        });
+        return session;
+      },
+      { maxWait: 10_000, timeout: 15_000 }
+    );
   }
 }
 
