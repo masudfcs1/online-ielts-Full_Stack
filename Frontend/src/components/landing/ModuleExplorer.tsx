@@ -90,16 +90,16 @@ export function ModuleExplorer() {
               type="button"
               onClick={() => setActiveIdx(idx)}
               className={cn(
-                'w-full text-left p-5 rounded-2xl border transition-all flex items-start gap-4 relative',
+                'w-full text-left p-5 rounded-2xl transition-all flex items-start gap-4 relative',
                 isSelected
-                  ? 'bg-white border-brand-600/40 shadow-[0_12px_32px_-12px_rgba(37,99,235,0.18)] ring-1 ring-brand-600/20'
-                  : 'bg-slate-50/70 border-slate-200/80 hover:bg-white hover:border-slate-300'
+                  ? 'bg-white shadow-[0_14px_34px_-14px_rgba(37,99,235,0.22)] ring-1 ring-brand-600/25'
+                  : 'bg-white/60 ring-1 ring-slate-900/[0.04] hover:bg-white hover:ring-slate-900/10'
               )}
             >
               <div
                 className={cn(
                   'h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors',
-                  isSelected ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200 text-slate-500'
+                  isSelected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -132,7 +132,7 @@ export function ModuleExplorer() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="w-full rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-card flex flex-col justify-between gap-6"
+            className="w-full rounded-2xl bg-white p-7 sm:p-8 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.05] flex flex-col justify-between gap-6"
           >
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100">
