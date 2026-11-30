@@ -5,6 +5,7 @@ import { useGetUserAnalyticsQuery, useGetUserDashboardQuery } from '@/services/a
 import { useGetMyResultsQuery, useGetResultByAttemptIdQuery } from '@/services/api/testsApi';
 import { SAMPLE_DASHBOARD_SUMMARY, SAMPLE_MOCK_RESULT } from '@/fixtures/publicDemoData';
 import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import { Progress } from '@/components/ui/progress';
 import {
   BandTrendChart,
   SkillComparisonRadar,
@@ -213,12 +214,7 @@ export function UserAnalyticsPage() {
                       <span>{item.type.replace(/_/g, ' ')}</span>
                       <span className="font-mono">{item.accuracyPercent}% ({item.attempts} Qs)</span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className="h-full bg-brand-600 rounded-full"
-                        style={{ width: `${item.accuracyPercent}%` }}
-                      />
-                    </div>
+                    <Progress value={item.accuracyPercent} className="h-2" />
                   </div>
                 ))}
               </CardContent>

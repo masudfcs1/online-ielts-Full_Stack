@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Lock, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { formatDurationClock, resolveAssetUrl } from '@/utils/format';
 import { Badge } from '@/components/common/Card';
+import { Button, Slider } from '@/components/ui';
 
 interface TranscriptLine {
   speaker: string;
@@ -176,58 +177,63 @@ export function AudioPlayer({
         {!examRestricted && (
           <div className="flex items-center gap-1">
             {[0.85, 1, 1.15, 1.25].map((rate) => (
-              <button
+              <Button
                 key={rate}
                 type="button"
+                size="sm"
+                variant={playbackRate === rate ? 'default' : 'ghost'}
                 onClick={() => {
                   setPlaybackRate(rate);
                   if (audioRef.current) audioRef.current.playbackRate = rate;
                 }}
-                className={`px-2 py-0.5 rounded text-xs font-mono ${
+                className={`h-6 px-2 text-xs font-mono ${
                   playbackRate === rate
-                    ? 'bg-brand-500 text-white'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    ? ''
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
                 }`}
               >
                 {rate}x
-              </button>
+              </Button>
             ))}
           </div>
         )}
       </div>
 
       <div className="flex items-center gap-3">
-        <button
+        <Button
           type="button"
+          size="icon"
           onClick={togglePlay}
           disabled={replayLocked}
           aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
-          className="h-10 w-10 rounded-full bg-brand-500 hover:bg-brand-600 disabled:bg-slate-700 flex items-center justify-center shrink-0 transition-colors"
+          className="h-10 w-10 rounded-full shrink-0"
         >
           {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
-        </button>
+        </Button>
 
         {!examRestricted && (
-          <button
+          <Button
             type="button"
+            size="icon"
+            variant="ghost"
             onClick={handleRestart}
             aria-label="Restart audio"
-            className="h-9 w-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center shrink-0"
+            className="h-9 w-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white shrink-0"
           >
-            <RotateCcw className="h-4 w-4 text-slate-300" />
-          </button>
+            <RotateCcw className="h-4 w-4" />
+          </Button>
         )}
 
-        <div className="flex-1 space-y-1">
-          <input
-            type="range"
+        <div className="flex-1 space-y-1.5">
+          <Slider
             min={0}
             max={Math.max(1, Math.round(duration))}
-            value={Math.round(currentTime)}
+            step={1}
+            value={[Math.round(currentTime)]}
             disabled={examRestricted}
-            onChange={(e) => handleSeek(Number(e.target.value))}
+            onValueChange={([v]) => handleSeek(v)}
             aria-label="Audio progress"
-            className="w-full accent-brand-500 cursor-pointer disabled:cursor-not-allowed"
+            className="cursor-pointer"
           />
           <div className="flex justify-between text-[11px] font-mono text-slate-400">
             <span>{formatDurationClock(currentTime)}</span>
@@ -239,27 +245,27 @@ export function AudioPlayer({
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 shrink-0">
-          <button
+        <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+          <Button
             type="button"
+            size="icon"
+            variant="ghost"
             onClick={() => {
               const nextMuted = !muted;
               setMuted(nextMuted);
               if (audioRef.current) audioRef.current.muted = nextMuted;
             }}
             aria-label={muted ? 'Unmute' : 'Mute'}
-            className="text-slate-300 hover:text-white"
+            className="h-7 w-7 text-slate-300 hover:text-white hover:bg-slate-800"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </button>
-          <input
-            type="range"
+          </Button>
+          <Slider
             min={0}
             max={1}
             step={0.05}
-            value={muted ? 0 : volume}
-            onChange={(e) => {
-              const v = Number(e.target.value);
+            value={[muted ? 0 : volume]}
+            onValueChange={([v]) => {
               setVolume(v);
               setMuted(v === 0);
               if (audioRef.current) {
@@ -268,7 +274,7 @@ export function AudioPlayer({
               }
             }}
             aria-label="Audio volume"
-            className="w-20 accent-brand-500"
+            className="w-20"
           />
         </div>
       </div>

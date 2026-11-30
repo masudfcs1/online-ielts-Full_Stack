@@ -1,9 +1,20 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, BookOpen, Check, Headphones, Mic, PenTool, Play } from 'lucide-react';
-import { Button } from '@/components/common';
-import { cn } from '@/utils/format';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Progress,
+  Separator,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui';
 
 const MODULES = [
   {
@@ -19,7 +30,6 @@ const MODULES = [
       'Inline vocabulary definitions in English & বাংলা during Practice Mode',
       'Click paragraph jump pills on results review to verify exact evidence lines',
     ],
-    visualType: 'reading' as const,
     metaLabel: '15 Question Formats · CBT Split View',
   },
   {
@@ -35,7 +45,6 @@ const MODULES = [
       'Replay & speed controls in Practice Mode vs strict single-play in Exam Mode',
       'Speaker-labeled study transcripts unlock immediately after submission',
     ],
-    visualType: 'listening' as const,
     metaLabel: 'Sections 1–4 · Distractor Training',
   },
   {
@@ -51,7 +60,6 @@ const MODULES = [
       'Annotated Band 8.0–8.5 Model Answers built right inside the prompt drawer',
       'Line-by-line grammar corrections and vocabulary upgrade diffs',
     ],
-    visualType: 'writing' as const,
     metaLabel: 'Academic & GT Task 1 + Task 2',
   },
   {
@@ -67,199 +75,181 @@ const MODULES = [
       'Expandable Band 8.5 sample spoken responses with topic vocabulary',
       'Interactive Part 3 two-way follow-up prompts with AI Examiner mode',
     ],
-    visualType: 'speaking' as const,
     metaLabel: 'Parts 1, 2 & 3 · Audio Waveform',
   },
-];
+] as const;
 
 export function ModuleExplorer() {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const current = MODULES[activeIdx];
-  const CurrentIcon = current.icon;
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-      {/* Left: Crisp Architectural Selector List */}
-      <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
-        {MODULES.map((mod, idx) => {
+    <Tabs defaultValue="reading" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <TabsList className="lg:col-span-5 flex flex-col h-auto w-full bg-transparent p-0 gap-2.5 justify-between">
+        {MODULES.map((mod) => {
           const Icon = mod.icon;
-          const isSelected = idx === activeIdx;
           return (
-            <button
+            <TabsTrigger
               key={mod.id}
-              type="button"
-              onClick={() => setActiveIdx(idx)}
-              className={cn(
-                'w-full text-left p-5 rounded-2xl transition-all flex items-start gap-4 relative',
-                isSelected
-                  ? 'bg-white shadow-[0_14px_34px_-14px_rgba(37,99,235,0.22)] ring-1 ring-brand-600/25'
-                  : 'bg-white/60 ring-1 ring-slate-900/[0.04] hover:bg-white hover:ring-slate-900/10'
-              )}
+              value={mod.id}
+              className="w-full justify-start text-left p-5 rounded-2xl border border-border/70 bg-card/70 shadow-none data-[state=active]:bg-card data-[state=active]:border-primary/40 data-[state=active]:shadow-[0_14px_34px_-14px_rgba(37,99,235,0.2)] flex items-start gap-4 whitespace-normal"
             >
-              <div
-                className={cn(
-                  'h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors',
-                  isSelected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'
-                )}
-              >
-                <Icon className="h-4 w-4" />
+              <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
+                <Icon className="h-4 w-4 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm text-slate-950">{mod.title}</span>
-                  <span
-                    className={cn(
-                      'font-mono text-[11px] font-bold',
-                      isSelected ? 'text-brand-600' : 'text-slate-400'
-                    )}
-                  >
+                  <span className="font-bold text-sm text-foreground">{mod.title}</span>
+                  <span className="font-mono text-[11px] font-bold text-muted-foreground">
                     {mod.num}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{mod.tagline}</p>
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed font-normal">
+                  {mod.tagline}
+                </p>
               </div>
-            </button>
+            </TabsTrigger>
+          );
+        })}
+      </TabsList>
+
+      <div className="lg:col-span-7 flex">
+        {MODULES.map((mod) => {
+          const Icon = mod.icon;
+          return (
+            <TabsContent key={mod.id} value={mod.id} className="m-0 w-full flex">
+              <Card className="w-full flex flex-col justify-between shadow-card border-border/80">
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-border/60">
+                  <div className="flex items-center gap-3">
+                    <div className="h-11 w-11 rounded-xl bg-slate-950 text-white flex items-center justify-center">
+                      <Icon className="h-5 w-5 text-mint-400" />
+                    </div>
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-primary font-semibold block">
+                        {mod.metaLabel}
+                      </span>
+                      <CardTitle className="text-xl font-bold mt-0.5">{mod.previewTitle}</CardTitle>
+                    </div>
+                  </div>
+                  <Button asChild size="sm">
+                    <Link to={mod.to}>
+                      Launch Demo <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </Button>
+                </CardHeader>
+
+                <CardContent className="p-6 space-y-5 flex-1">
+                  <ul className="space-y-2.5">
+                    {mod.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm text-foreground/85">
+                        <Check className="h-4 w-4 text-mint-600 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Card className="bg-muted/40 border-border/80 shadow-none p-4 space-y-2.5">
+                    {mod.id === 'reading' && (
+                      <>
+                        <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                          <span>GLOSSARY CHIP · INLINE BILINGUAL AID</span>
+                          <Badge variant="mint" className="font-mono">
+                            Paragraph ¶B
+                          </Badge>
+                        </div>
+                        <p className="font-serif text-sm text-foreground/90 leading-relaxed">
+                          “…<Badge variant="mint" className="mx-1 font-sans">evapotranspiration</Badge>{' '}
+                          lowers interior wall heat by 11°C…” →{' '}
+                          <span className="text-xs font-sans text-mint-800 font-medium">
+                            বাংলা: বাষ্পীভবনের মাধ্যমে তাপমাত্রা হ্রাস
+                          </span>
+                        </p>
+                      </>
+                    )}
+
+                    {mod.id === 'listening' && (
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="inline-flex items-center gap-2 font-semibold text-foreground">
+                            <span className="h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                              <Play className="h-3 w-3 ml-0.5" />
+                            </span>
+                            Section 1 · Coordinator Dialogue
+                          </span>
+                          <Badge variant="secondary" className="font-mono">
+                            1.0x · British
+                          </Badge>
+                        </div>
+                        <Progress value={68} className="h-2" />
+                        <p className="text-xs text-muted-foreground font-mono">
+                          [00:29] “...refundable smartcard deposit is £15.” → Answer: <strong>15</strong>
+                        </p>
+                      </div>
+                    )}
+
+                    {mod.id === 'writing' && (
+                      <div className="space-y-2 text-xs">
+                        <div className="flex justify-between font-mono text-muted-foreground">
+                          <span>WORD COUNT: 274 / 250 MIN</span>
+                          <Badge variant="brand" className="font-mono">
+                            TARGET: BAND 8.5
+                          </Badge>
+                        </div>
+                        <p className="text-destructive line-through">
+                          Governments should spend more money on buses and trains.
+                        </p>
+                        <p className="text-mint-800 font-semibold">
+                          ✓ Municipal authorities should allocate greater capital to rapid transit corridors.
+                        </p>
+                      </div>
+                    )}
+
+                    {mod.id === 'speaking' && (
+                      <div className="space-y-2 text-xs">
+                        <div className="flex justify-between font-mono text-muted-foreground">
+                          <span>PART 2 CUE CARD MONOLOGUE</span>
+                          <span className="text-mint-700 font-bold">
+                            FLUENCY 7.5 · PRONUNCIATION 7.5
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-4 gap-2 pt-1">
+                          {[
+                            { label: 'Fluency', val: '7.5' },
+                            { label: 'Lexical', val: '8.0' },
+                            { label: 'Grammar', val: '7.0' },
+                            { label: 'Pronun.', val: '7.5' },
+                          ].map((m) => (
+                            <Card key={m.label} className="p-2 text-center shadow-none">
+                              <span className="block text-[10px] text-muted-foreground">
+                                {m.label}
+                              </span>
+                              <span className="font-mono font-bold text-foreground">{m.val}</span>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </Card>
+                </CardContent>
+
+                <Separator />
+
+                <CardFooter className="py-4 px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+                  <span>Open any public sample directly:</span>
+                  <div className="flex flex-wrap gap-3 font-semibold">
+                    {MODULES.map((m) => (
+                      <Link
+                        key={m.id}
+                        to={m.to}
+                        className="text-foreground/80 hover:text-primary transition-colors"
+                      >
+                        {m.title.replace('IELTS ', '')}
+                      </Link>
+                    ))}
+                  </div>
+                </CardFooter>
+              </Card>
+            </TabsContent>
           );
         })}
       </div>
-
-      {/* Right: Interactive UI Showcase Pane */}
-      <div className="lg:col-span-7 flex">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={current.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className="w-full rounded-2xl bg-white p-7 sm:p-8 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.05] flex flex-col justify-between gap-6"
-          >
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100">
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-xl bg-slate-950 text-white flex items-center justify-center">
-                    <CurrentIcon className="h-5 w-5 text-mint-400" />
-                  </div>
-                  <div>
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-brand-700 font-semibold">
-                      {current.metaLabel}
-                    </span>
-                    <h3 className="text-xl font-bold text-slate-950">{current.previewTitle}</h3>
-                  </div>
-                </div>
-                <Link to={current.to}>
-                  <Button size="sm" variant="primary" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
-                    Launch Demo
-                  </Button>
-                </Link>
-              </div>
-
-              <ul className="space-y-2.5">
-                {current.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-slate-700">
-                    <Check className="h-4 w-4 text-mint-600 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Module-Specific Tactile Mini Preview */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5">
-                {current.visualType === 'reading' && (
-                  <>
-                    <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
-                      <span>GLOSSARY CHIP · INLINE BILINGUAL AID</span>
-                      <span className="text-mint-700 font-semibold">Paragraph ¶B</span>
-                    </div>
-                    <p className="font-serif text-sm text-slate-800 leading-relaxed">
-                      “…<span className="bg-mint-100 text-mint-900 px-1.5 py-0.5 rounded font-sans font-semibold text-xs">evapotranspiration</span>{' '}
-                      lowers interior wall heat by 11°C…” →{' '}
-                      <span className="text-xs font-sans text-mint-800 font-medium">
-                        বাংলা: বাষ্পীভবনের মাধ্যমে তাপমাত্রা হ্রাস
-                      </span>
-                    </p>
-                  </>
-                )}
-
-                {current.visualType === 'listening' && (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-2 font-semibold text-slate-900">
-                        <span className="h-6 w-6 rounded-full bg-brand-600 text-white flex items-center justify-center">
-                          <Play className="h-3 w-3 ml-0.5" />
-                        </span>
-                        Section 1 · Coordinator Dialogue
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500">1.0x · British</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
-                      <div className="h-full w-2/3 bg-gradient-to-r from-brand-600 to-mint-500 rounded-full" />
-                    </div>
-                    <p className="text-xs text-slate-600 font-mono">
-                      [00:29] “...refundable smartcard deposit is £15.” → Answer: <strong>15</strong>
-                    </p>
-                  </div>
-                )}
-
-                {current.visualType === 'writing' && (
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between font-mono text-slate-500">
-                      <span>WORD COUNT: 274 / 250 MIN</span>
-                      <span className="text-brand-700 font-semibold">TARGET: BAND 8.5</span>
-                    </div>
-                    <p className="text-red-700 line-through">
-                      Governments should spend more money on buses and trains.
-                    </p>
-                    <p className="text-mint-800 font-semibold">
-                      ✓ Municipal authorities should allocate greater capital to rapid transit corridors.
-                    </p>
-                  </div>
-                )}
-
-                {current.visualType === 'speaking' && (
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between font-mono text-slate-600">
-                      <span>PART 2 CUE CARD MONOLOGUE</span>
-                      <span className="text-mint-700 font-bold">FLUENCY 7.5 · PRONUNCIATION 7.5</span>
-                    </div>
-                    <div className="grid grid-cols-4 gap-2 pt-1">
-                      {[
-                        { label: 'Fluency', val: '7.5' },
-                        { label: 'Lexical', val: '8.0' },
-                        { label: 'Grammar', val: '7.0' },
-                        { label: 'Pronun.', val: '7.5' },
-                      ].map((m) => (
-                        <div key={m.label} className="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-center">
-                          <span className="block text-[10px] text-slate-500">{m.label}</span>
-                          <span className="font-mono font-bold text-slate-950">{m.val}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs text-slate-500">
-              <span>All 4 modules open cleanly with zero login required in Demo Hub:</span>
-              <div className="flex flex-wrap gap-3 font-semibold">
-                {MODULES.map((m) => (
-                  <Link
-                    key={m.id}
-                    to={m.to}
-                    className={cn(
-                      'hover:text-brand-600 transition-colors',
-                      m.id === current.id ? 'text-brand-700 underline underline-offset-4' : 'text-slate-600'
-                    )}
-                  >
-                    {m.title.replace('IELTS ', '')}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
+    </Tabs>
   );
 }

@@ -21,6 +21,7 @@ import type {
   TestMode,
 } from '@/types/ielts.types';
 import { Badge, Button, Card, CardContent, EmptyState, EndpointStatusBanner } from '@/components/common';
+import { Input, NativeSelect, NativeSelectOption } from '@/components/ui';
 import { ExamWorkspaceShell } from '@/components/exam/ExamWorkspaceShell';
 import { computeLocalDemoEvaluation } from '@/utils/scoring';
 import { normalizeApiError } from '@/utils/apiError';
@@ -127,62 +128,70 @@ export function TestLibraryPage({
       <Card>
         <CardContent className="p-4 flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search tests, topics, or Cambridge collections..."
-              className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 text-sm"
+              className="pl-9"
             />
           </div>
-          <select
-            value={track}
-            onChange={(e) => setTrack(e.target.value as IeltsTrack | '')}
-            aria-label="Filter by IELTS track"
-            className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-          >
-            <option value="">All Tracks (Academic &amp; GT)</option>
-            <option value="ACADEMIC">Academic</option>
-            <option value="GENERAL_TRAINING">General Training</option>
-          </select>
-          {!defaultSkill && (
-            <select
-              value={skill}
-              onChange={(e) => setSkill(e.target.value as IeltsSkill | '')}
-              aria-label="Filter by IELTS skill"
-              className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
+          <div className="w-48">
+            <NativeSelect
+              value={track}
+              onChange={(e) => setTrack(e.target.value as IeltsTrack | '')}
+              aria-label="Filter by IELTS track"
+              className="text-xs font-medium"
             >
-              <option value="">All Modules</option>
-              <option value="READING">Reading</option>
-              <option value="LISTENING">Listening</option>
-              <option value="WRITING">Writing</option>
-              <option value="SPEAKING">Speaking</option>
-              <option value="FULL_MOCK">Full Mock</option>
-            </select>
+              <NativeSelectOption value="">All Tracks (Academic &amp; GT)</NativeSelectOption>
+              <NativeSelectOption value="ACADEMIC">Academic</NativeSelectOption>
+              <NativeSelectOption value="GENERAL_TRAINING">General Training</NativeSelectOption>
+            </NativeSelect>
+          </div>
+          {!defaultSkill && (
+            <div className="w-36">
+              <NativeSelect
+                value={skill}
+                onChange={(e) => setSkill(e.target.value as IeltsSkill | '')}
+                aria-label="Filter by IELTS skill"
+                className="text-xs font-medium"
+              >
+                <NativeSelectOption value="">All Modules</NativeSelectOption>
+                <NativeSelectOption value="READING">Reading</NativeSelectOption>
+                <NativeSelectOption value="LISTENING">Listening</NativeSelectOption>
+                <NativeSelectOption value="WRITING">Writing</NativeSelectOption>
+                <NativeSelectOption value="SPEAKING">Speaking</NativeSelectOption>
+                <NativeSelectOption value="FULL_MOCK">Full Mock</NativeSelectOption>
+              </NativeSelect>
+            </div>
           )}
-          <select
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as DifficultyLevel | '')}
-            aria-label="Filter by difficulty"
-            className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-          >
-            <option value="">All Difficulty</option>
-            <option value="FOUNDATION">Foundation</option>
-            <option value="INTERMEDIATE">Intermediate</option>
-            <option value="ADVANCED">Advanced</option>
-            <option value="BAND_8_PLUS">Band 8.0+</option>
-          </select>
-          <select
-            value={availability}
-            onChange={(e) => setAvailability(e.target.value as 'ALL' | 'FREE' | 'PREMIUM')}
-            aria-label="Filter by tier"
-            className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-          >
-            <option value="ALL">Free &amp; Premium</option>
-            <option value="FREE">Free Only</option>
-            <option value="PREMIUM">Premium Only</option>
-          </select>
+          <div className="w-36">
+            <NativeSelect
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value as DifficultyLevel | '')}
+              aria-label="Filter by difficulty"
+              className="text-xs font-medium"
+            >
+              <NativeSelectOption value="">All Difficulty</NativeSelectOption>
+              <NativeSelectOption value="FOUNDATION">Foundation</NativeSelectOption>
+              <NativeSelectOption value="INTERMEDIATE">Intermediate</NativeSelectOption>
+              <NativeSelectOption value="ADVANCED">Advanced</NativeSelectOption>
+              <NativeSelectOption value="BAND_8_PLUS">Band 8.0+</NativeSelectOption>
+            </NativeSelect>
+          </div>
+          <div className="w-36">
+            <NativeSelect
+              value={availability}
+              onChange={(e) => setAvailability(e.target.value as 'ALL' | 'FREE' | 'PREMIUM')}
+              aria-label="Filter by tier"
+              className="text-xs font-medium"
+            >
+              <NativeSelectOption value="ALL">Free &amp; Premium</NativeSelectOption>
+              <NativeSelectOption value="FREE">Free Only</NativeSelectOption>
+              <NativeSelectOption value="PREMIUM">Premium Only</NativeSelectOption>
+            </NativeSelect>
+          </div>
         </CardContent>
       </Card>
 

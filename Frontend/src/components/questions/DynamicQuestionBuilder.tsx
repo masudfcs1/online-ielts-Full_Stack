@@ -16,6 +16,7 @@ import type {
 import { Button } from '@/components/common/Button';
 import { Badge, Card, CardContent, CardHeader } from '@/components/common/Card';
 import { SelectField, TextField, TextareaField } from '@/components/forms/FormFields';
+import { Input } from '@/components/ui/input';
 import { ExamWorkspaceShell } from '@/components/exam/ExamWorkspaceShell';
 
 interface DynamicQuestionBuilderProps {
@@ -598,7 +599,7 @@ export function DynamicQuestionBuilder({
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {group.sharedOptions.map((opt, oIdx) => (
                               <div key={opt.id} className="flex items-center gap-2">
-                                <input
+                                <Input
                                   value={opt.label}
                                   onChange={(e) =>
                                     updateGroup(group.id, (g) => ({
@@ -608,9 +609,9 @@ export function DynamicQuestionBuilder({
                                       ),
                                     }))
                                   }
-                                  className="w-12 h-9 px-2 rounded border border-slate-300 text-xs font-mono text-center"
+                                  className="w-12 h-9 px-2 text-xs font-mono text-center"
                                 />
-                                <input
+                                <Input
                                   value={opt.text}
                                   placeholder="Heading or feature text..."
                                   onChange={(e) =>
@@ -621,7 +622,7 @@ export function DynamicQuestionBuilder({
                                       ),
                                     }))
                                   }
-                                  className="flex-1 h-9 px-2.5 rounded border border-slate-300 text-xs"
+                                  className="flex-1 h-9 px-2.5 text-xs"
                                 />
                               </div>
                             ))}
@@ -640,8 +641,10 @@ export function DynamicQuestionBuilder({
                               <span className="text-xs font-bold text-slate-900">
                                 Question #{q.questionNumber}
                               </span>
-                              <button
+                              <Button
                                 type="button"
+                                size="icon"
+                                variant="ghost"
                                 aria-label="Remove question"
                                 onClick={() =>
                                   updateGroup(group.id, (g) => ({
@@ -649,10 +652,10 @@ export function DynamicQuestionBuilder({
                                     questions: g.questions.filter((item) => item.id !== q.id),
                                   }))
                                 }
-                                className="text-red-500 hover:text-red-700 p-1"
+                                className="h-7 w-7 text-destructive hover:text-destructive"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
-                              </button>
+                              </Button>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -698,7 +701,7 @@ export function DynamicQuestionBuilder({
                                     <span className="font-mono text-xs font-bold text-brand-700 w-5">
                                       {opt.label}
                                     </span>
-                                    <input
+                                    <Input
                                       value={opt.text}
                                       placeholder={`Option ${opt.label}`}
                                       onChange={(e) =>
@@ -716,7 +719,7 @@ export function DynamicQuestionBuilder({
                                           ),
                                         }))
                                       }
-                                      className="flex-1 h-8 px-2.5 rounded border border-slate-300 text-xs bg-white"
+                                      className="flex-1 h-8 px-2.5 text-xs"
                                     />
                                   </div>
                                 ))}

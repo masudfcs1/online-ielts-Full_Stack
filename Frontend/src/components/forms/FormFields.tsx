@@ -1,6 +1,16 @@
-import { forwardRef, useState, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import {
+  forwardRef,
+  useState,
+  type InputHTMLAttributes,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { cn } from '@/utils/format';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 interface BaseFieldProps {
   label?: string;
@@ -16,27 +26,24 @@ export const TextField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <Label htmlFor={inputId}>
           {label}
-          {props.required && <span className="text-red-500 ml-0.5">*</span>}
-        </label>
+          {props.required && <span className="text-destructive ml-0.5">*</span>}
+        </Label>
       )}
-      <input
+      <Input
         ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full h-10 px-3 rounded-lg border text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-          error
-            ? 'border-red-400 focus:border-red-500'
-            : 'border-slate-300 focus:border-brand-500',
-          props.disabled && 'bg-slate-100 text-slate-500 cursor-not-allowed',
+          'h-10 bg-background',
+          error && 'border-destructive focus-visible:ring-destructive',
           className
         )}
         {...props}
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {!error && helperText && <p className="text-xs text-muted-foreground">{helperText}</p>}
     </div>
   );
 });
@@ -50,22 +57,20 @@ export const PasswordField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <Label htmlFor={inputId}>
           {label}
-          {props.required && <span className="text-red-500 ml-0.5">*</span>}
-        </label>
+          {props.required && <span className="text-destructive ml-0.5">*</span>}
+        </Label>
       )}
       <div className="relative">
-        <input
+        <Input
           ref={ref}
           id={inputId}
           type={visible ? 'text' : 'password'}
           aria-invalid={Boolean(error)}
           className={cn(
-            'w-full h-10 pl-3 pr-10 rounded-lg border text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-            error
-              ? 'border-red-400 focus:border-red-500'
-              : 'border-slate-300 focus:border-brand-500',
+            'h-10 pr-10 bg-background',
+            error && 'border-destructive focus-visible:ring-destructive',
             className
           )}
           {...props}
@@ -74,13 +79,13 @@ export const PasswordField = forwardRef<
           type="button"
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {!error && helperText && <p className="text-xs text-muted-foreground">{helperText}</p>}
     </div>
   );
 });
@@ -94,30 +99,30 @@ export const SelectField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
+        <Label htmlFor={selectId}>
           {label}
-          {props.required && <span className="text-red-500 ml-0.5">*</span>}
-        </label>
+          {props.required && <span className="text-destructive ml-0.5">*</span>}
+        </Label>
       )}
-      <select
+      <NativeSelect
         ref={ref}
         id={selectId}
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full h-10 px-3 rounded-lg border text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-          error ? 'border-red-400 focus:border-red-500' : 'border-slate-300 focus:border-brand-500',
+          'h-10',
+          error && 'border-destructive focus-visible:ring-destructive',
           className
         )}
         {...props}
       >
         {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
+          <NativeSelectOption key={opt.value} value={opt.value}>
             {opt.label}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
+      </NativeSelect>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {!error && helperText && <p className="text-xs text-muted-foreground">{helperText}</p>}
     </div>
   );
 });
@@ -130,24 +135,24 @@ export const TextareaField = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={areaId} className="block text-sm font-medium text-slate-700">
+        <Label htmlFor={areaId}>
           {label}
-          {props.required && <span className="text-red-500 ml-0.5">*</span>}
-        </label>
+          {props.required && <span className="text-destructive ml-0.5">*</span>}
+        </Label>
       )}
-      <textarea
+      <Textarea
         ref={ref}
         id={areaId}
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full p-3 rounded-lg border text-sm text-slate-900 bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-          error ? 'border-red-400 focus:border-red-500' : 'border-slate-300 focus:border-brand-500',
+          'bg-background min-h-[96px]',
+          error && 'border-destructive focus-visible:ring-destructive',
           className
         )}
         {...props}
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {!error && helperText && <p className="text-xs text-muted-foreground">{helperText}</p>}
     </div>
   );
 });

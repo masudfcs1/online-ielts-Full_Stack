@@ -28,6 +28,7 @@ import {
 } from '@/components/common';
 import { SelectField, TextField, PasswordField } from '@/components/forms/FormFields';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
+import { NativeSelect, NativeSelectOption } from '@/components/ui';
 
 interface AdminUsersPageProps {
   title?: string;
@@ -221,7 +222,7 @@ export function AdminUsersPage({
                   <Edit2 className="h-3.5 w-3.5" />
                 </Button>
 
-                <select
+                <NativeSelect
                   value={u.status}
                   aria-label={`Change status for ${u.email}`}
                   onChange={(e) => {
@@ -233,18 +234,18 @@ export function AdminUsersPage({
                       .then(() => toast.success('Status updated'))
                       .catch((err) => toast.error('Status update failed', normalizeApiError(err).message));
                   }}
-                  className="h-8 px-2 rounded-md border border-slate-200 text-xs bg-white"
+                  className="h-8 w-auto min-w-[104px] text-xs"
                 >
-                  <option value="ACTIVE">ACTIVE</option>
-                  <option value="INACTIVE">INACTIVE</option>
-                  <option value="SUSPENDED">SUSPENDED</option>
-                  <option value="PENDING">PENDING</option>
-                </select>
+                  <NativeSelectOption value="ACTIVE">ACTIVE</NativeSelectOption>
+                  <NativeSelectOption value="INACTIVE">INACTIVE</NativeSelectOption>
+                  <NativeSelectOption value="SUSPENDED">SUSPENDED</NativeSelectOption>
+                  <NativeSelectOption value="PENDING">PENDING</NativeSelectOption>
+                </NativeSelect>
               </>
             )}
 
             {manageable && actor && canChangeUserRoles(actor.role) && (
-              <select
+              <NativeSelect
                 value={u.role}
                 aria-label={`Change role for ${u.email}`}
                 onChange={(e) => {
@@ -253,14 +254,14 @@ export function AdminUsersPage({
                     .then(() => toast.success('Role updated'))
                     .catch((err) => toast.error('Role change failed', normalizeApiError(err).message));
                 }}
-                className="h-8 px-2 rounded-md border border-brand-200 text-xs bg-brand-50/40"
+                className="h-8 w-auto min-w-[110px] border-primary/30 bg-primary/5 text-xs"
               >
                 {(rolesData?.data || []).map((r) => (
-                  <option key={r.name} value={r.name} disabled={r.name === 'SUPER_ADMIN'}>
+                  <NativeSelectOption key={r.name} value={r.name} disabled={r.name === 'SUPER_ADMIN'}>
                     {r.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             )}
 
             {manageable && actor && canDeleteUsers(actor.role) && (
@@ -323,38 +324,42 @@ export function AdminUsersPage({
         filters={
           <div className="flex flex-wrap gap-2">
             {!fixedRoleFilter && (
-              <select
-                value={roleFilter}
+              <div className="w-40">
+                <NativeSelect
+                  value={roleFilter}
+                  onChange={(e) => {
+                    setRoleFilter(e.target.value as UserRole | '');
+                    setPage(1);
+                  }}
+                  aria-label="Filter by role"
+                  className="text-xs"
+                >
+                  <NativeSelectOption value="">All Visible Roles</NativeSelectOption>
+                  <NativeSelectOption value="USER">USER</NativeSelectOption>
+                  <NativeSelectOption value="EMPLOYEE">EMPLOYEE</NativeSelectOption>
+                  <NativeSelectOption value="MANAGER">MANAGER</NativeSelectOption>
+                  <NativeSelectOption value="ADMIN">ADMIN</NativeSelectOption>
+                  <NativeSelectOption value="SUPER_ADMIN">SUPER_ADMIN</NativeSelectOption>
+                </NativeSelect>
+              </div>
+            )}
+            <div className="w-36">
+              <NativeSelect
+                value={statusFilter}
                 onChange={(e) => {
-                  setRoleFilter(e.target.value as UserRole | '');
+                  setStatusFilter(e.target.value as Exclude<UserStatus, 'DELETED'> | '');
                   setPage(1);
                 }}
-                aria-label="Filter by role"
-                className="h-9 px-3 rounded-lg border border-slate-300 text-xs bg-white"
+                aria-label="Filter by status"
+                className="text-xs"
               >
-                <option value="">All Visible Roles</option>
-                <option value="USER">USER</option>
-                <option value="EMPLOYEE">EMPLOYEE</option>
-                <option value="MANAGER">MANAGER</option>
-                <option value="ADMIN">ADMIN</option>
-                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-              </select>
-            )}
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as Exclude<UserStatus, 'DELETED'> | '');
-                setPage(1);
-              }}
-              aria-label="Filter by status"
-              className="h-9 px-3 rounded-lg border border-slate-300 text-xs bg-white"
-            >
-              <option value="">All Statuses</option>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="PENDING">PENDING</option>
-              <option value="INACTIVE">INACTIVE</option>
-              <option value="SUSPENDED">SUSPENDED</option>
-            </select>
+                <NativeSelectOption value="">All Statuses</NativeSelectOption>
+                <NativeSelectOption value="ACTIVE">ACTIVE</NativeSelectOption>
+                <NativeSelectOption value="PENDING">PENDING</NativeSelectOption>
+                <NativeSelectOption value="INACTIVE">INACTIVE</NativeSelectOption>
+                <NativeSelectOption value="SUSPENDED">SUSPENDED</NativeSelectOption>
+              </NativeSelect>
+            </div>
           </div>
         }
       />

@@ -26,6 +26,7 @@ import type { GrammarLesson, LearningLesson, SupportTicket, VocabularyItem } fro
 import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { SelectField, TextField, TextareaField } from '@/components/forms/FormFields';
+import { NativeSelect, NativeSelectOption } from '@/components/ui';
 import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
 
@@ -347,21 +348,22 @@ export function AdminOperationsHubPage({
         key: 'status',
         header: 'Status',
         render: (t) => (
-          <select
+          <NativeSelect
             value={t.status}
+            aria-label={`Update status for ${t.subject}`}
             onChange={(e) =>
               void updateTicket({ id: t.id, status: e.target.value as SupportTicket['status'] })
                 .unwrap()
                 .then(() => toast.success('Ticket updated'))
                 .catch((err) => toast.error('Update failed', normalizeApiError(err).message))
             }
-            className="h-8 px-2 rounded border border-slate-200 text-xs"
+            className="h-8 w-auto min-w-[120px] text-xs"
           >
-            <option value="OPEN">OPEN</option>
-            <option value="IN_PROGRESS">IN_PROGRESS</option>
-            <option value="RESOLVED">RESOLVED</option>
-            <option value="CLOSED">CLOSED</option>
-          </select>
+            <NativeSelectOption value="OPEN">OPEN</NativeSelectOption>
+            <NativeSelectOption value="IN_PROGRESS">IN_PROGRESS</NativeSelectOption>
+            <NativeSelectOption value="RESOLVED">RESOLVED</NativeSelectOption>
+            <NativeSelectOption value="CLOSED">CLOSED</NativeSelectOption>
+          </NativeSelect>
         ),
       },
     ];

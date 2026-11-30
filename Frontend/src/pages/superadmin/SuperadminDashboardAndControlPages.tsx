@@ -6,6 +6,7 @@ import { useGetRolesQuery, useGetRolePermissionsQuery, useUpdateRolePermissionsM
 import { useGetSuperadminAnalyticsQuery } from '@/services/api/dashboardApi';
 import { useGetHealthQuery, useGetReadyQuery } from '@/services/api/systemApi';
 import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import { Input } from '@/components/ui/input';
 import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
 
@@ -137,23 +138,24 @@ export function RolePermissionPage() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
         {(roles.length ? roles : Object.keys(DEFAULT_PERMISSION_MATRIX).map((name) => ({ name, label: name, description: '', level: 0 }))).map(
           (role) => (
-            <button
+            <Button
               key={role.name}
               type="button"
+              variant="outline"
               onClick={() => setSelectedRole(role.name)}
-              className={`rounded-xl border p-4 text-left transition-colors ${
+              className={`h-auto rounded-xl p-4 flex flex-col items-stretch text-left whitespace-normal ${
                 selectedRole === role.name
-                  ? 'border-brand-600 bg-brand-50/70'
-                  : 'border-slate-200 bg-white hover:bg-slate-50'
+                  ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                  : 'border-border bg-card hover:bg-muted/50'
               }`}
             >
               <div className="flex items-center justify-between">
-                <KeyRound className="h-4 w-4 text-brand-600" />
+                <KeyRound className="h-4 w-4 text-primary" />
                 {role.level > 0 && <Badge tone="slate">Lvl {role.level}</Badge>}
               </div>
-              <p className="font-bold text-sm text-slate-900 mt-2">{role.label}</p>
-              <p className="text-[11px] font-mono text-slate-500">{role.name}</p>
-            </button>
+              <p className="font-bold text-sm text-foreground mt-2">{role.label}</p>
+              <p className="text-[11px] font-mono text-muted-foreground">{role.name}</p>
+            </Button>
           )
         )}
       </div>
@@ -161,8 +163,8 @@ export function RolePermissionPage() {
       <Card>
         <CardHeader className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-brand-600" />
-            <h2 className="text-sm font-bold text-slate-900">Permissions for {selectedRole}</h2>
+            <ShieldCheck className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-bold text-foreground">Permissions for {selectedRole}</h2>
           </div>
           <Badge tone={matrix ? 'mint' : 'neutral'}>
             {matrix ? 'Synced with Server' : 'Backend Policy Reference'}
@@ -177,12 +179,12 @@ export function RolePermissionPage() {
             ))}
           </div>
 
-          <div className="flex gap-2 max-w-md pt-2 border-t border-slate-100">
-            <input
+          <div className="flex gap-2 max-w-md pt-2 border-t border-border/70">
+            <Input
               value={customPermission}
               onChange={(e) => setCustomPermission(e.target.value)}
               placeholder="e.g. reading:publish"
-              className="flex-1 h-9 px-3 rounded-lg border border-slate-300 text-xs"
+              className="flex-1 text-xs"
             />
             <Button
               size="sm"

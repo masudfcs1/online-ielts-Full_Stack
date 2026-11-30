@@ -33,6 +33,7 @@ import {
 } from '@/fixtures/publicDemoData';
 import type { IeltsTrack } from '@/types/ielts.types';
 import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import { Input, NativeSelect, NativeSelectOption, Textarea } from '@/components/ui';
 import { SelectField, TextField } from '@/components/forms/FormFields';
 import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
@@ -177,19 +178,21 @@ export function StudyPlanPage() {
                       Open Exercise →
                     </Link>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    size="icon"
+                    variant="outline"
                     onClick={() => void toggleTask({ taskId: task.id, completed: !task.completed })}
                     aria-label="Toggle task completion"
                     className={cn(
-                      'p-1.5 rounded-lg border',
+                      'h-8 w-8',
                       task.completed
-                        ? 'bg-mint-50 border-mint-300 text-mint-700'
-                        : 'bg-white border-slate-200 text-slate-400'
+                        ? 'bg-mint-50 border-mint-300 text-mint-700 hover:bg-mint-100'
+                        : 'text-muted-foreground'
                     )}
                   >
                     <CheckCircle2 className="h-5 w-5" />
-                  </button>
+                  </Button>
                 </CardContent>
               </Card>
             ))}
@@ -222,19 +225,21 @@ export function LearningLibraryPage() {
             Watch strategy lessons and study bilingual English + বাংলা notes across every IELTS module.
           </p>
         </div>
-        <select
-          value={moduleFilter}
-          onChange={(e) => setModuleFilter(e.target.value)}
-          aria-label="Filter lessons by module"
-          className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-        >
-          <option value="">All Modules</option>
-          <option value="READING">Reading</option>
-          <option value="LISTENING">Listening</option>
-          <option value="WRITING">Writing</option>
-          <option value="SPEAKING">Speaking</option>
-          <option value="STRATEGY">Strategy</option>
-        </select>
+        <div className="w-40">
+          <NativeSelect
+            value={moduleFilter}
+            onChange={(e) => setModuleFilter(e.target.value)}
+            aria-label="Filter lessons by module"
+            className="text-xs font-medium"
+          >
+            <NativeSelectOption value="">All Modules</NativeSelectOption>
+            <NativeSelectOption value="READING">Reading</NativeSelectOption>
+            <NativeSelectOption value="LISTENING">Listening</NativeSelectOption>
+            <NativeSelectOption value="WRITING">Writing</NativeSelectOption>
+            <NativeSelectOption value="SPEAKING">Speaking</NativeSelectOption>
+            <NativeSelectOption value="STRATEGY">Strategy</NativeSelectOption>
+          </NativeSelect>
+        </div>
       </div>
 
       <EndpointStatusBanner
@@ -250,15 +255,16 @@ export function LearningLibraryPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 space-y-2.5">
             {lessons.map((lesson) => (
-              <button
+              <Button
                 key={lesson.id}
                 type="button"
+                variant="outline"
                 onClick={() => setActiveLessonId(lesson.id)}
                 className={cn(
-                  'w-full text-left rounded-xl border p-3.5 transition-colors',
+                  'h-auto w-full rounded-xl p-3.5 flex flex-col items-stretch text-left whitespace-normal font-normal',
                   lesson.id === activeLesson.id
-                    ? 'border-brand-500 bg-brand-50/60'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-border bg-card hover:bg-muted/50'
                 )}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
@@ -266,7 +272,7 @@ export function LearningLibraryPage() {
                   <span className="text-xs font-mono text-slate-500">{lesson.durationMinutes}m</span>
                 </div>
                 <p className="text-sm font-bold text-slate-900">{lesson.title}</p>
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -375,21 +381,16 @@ export function GrammarPage() {
                     <p className="font-semibold text-slate-900 text-xs">{q.question}</p>
                     <div className="flex flex-wrap gap-2">
                       {q.options.map((opt, idx) => (
-                        <button
+                        <Button
                           key={opt}
                           type="button"
+                          size="sm"
+                          variant={chosen === idx ? (idx === q.correctIndex ? 'mint' : 'danger') : 'outline'}
                           onClick={() => setSelectedAnswers((prev) => ({ ...prev, [q.id]: idx }))}
-                          className={cn(
-                            'px-3 py-1.5 rounded-lg border text-xs font-medium',
-                            chosen === idx
-                              ? idx === q.correctIndex
-                                ? 'bg-mint-600 text-white border-mint-600'
-                                : 'bg-red-600 text-white border-red-600'
-                              : 'bg-white border-slate-300 hover:bg-slate-50'
-                          )}
+                          className="text-xs font-medium"
                         >
                           {opt}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                     {chosen !== undefined && (
@@ -473,12 +474,12 @@ export function VocabularyPage() {
         onToggleSamplePreview={() => setPreviewSample((p) => !p)}
       />
 
-      <input
+      <Input
         type="search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search IELTS words..."
-        className="w-full sm:w-80 h-10 px-3.5 rounded-lg border border-slate-300 text-sm bg-white"
+        className="w-full sm:w-80 h-10"
       />
 
       {flashcardIdx !== null && words[flashcardIdx] ? (
@@ -521,22 +522,26 @@ export function VocabularyPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="text-lg font-extrabold text-slate-900">{item.word}</h2>
-                      <button
+                      <Button
                         type="button"
+                        size="icon"
+                        variant="secondary"
                         onClick={() => speakWord(item.word)}
                         aria-label={`Pronounce ${item.word}`}
-                        className="p-1 rounded-full bg-slate-100 hover:bg-brand-100 text-brand-700"
+                        className="h-6 w-6 rounded-full text-primary"
                       >
                         <Volume2 className="h-3.5 w-3.5" />
-                      </button>
+                      </Button>
                     </div>
                     <p className="text-xs font-mono text-slate-500">
                       {item.phonetic} · {item.partOfSpeech}
                     </p>
                   </div>
                   <div className="flex gap-1">
-                    <button
+                    <Button
                       type="button"
+                      size="icon"
+                      variant="outline"
                       aria-label="Save word"
                       onClick={() => {
                         void toggleBookmark({ id: item.id, isSaved: !item.isSaved })
@@ -546,14 +551,16 @@ export function VocabularyPage() {
                           );
                       }}
                       className={cn(
-                        'p-1.5 rounded-lg border',
-                        item.isSaved ? 'bg-brand-50 border-brand-200 text-brand-700' : 'border-slate-200 text-slate-400'
+                        'h-7 w-7',
+                        item.isSaved ? 'bg-primary/10 border-primary/30 text-primary' : 'text-muted-foreground'
                       )}
                     >
                       <Bookmark className="h-3.5 w-3.5" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      size="icon"
+                      variant="outline"
                       aria-label="Favorite word"
                       onClick={() => {
                         void toggleBookmark({ id: item.id, isFavorite: !item.isFavorite })
@@ -563,12 +570,12 @@ export function VocabularyPage() {
                           );
                       }}
                       className={cn(
-                        'p-1.5 rounded-lg border',
-                        item.isFavorite ? 'bg-rose-50 border-rose-200 text-rose-600' : 'border-slate-200 text-slate-400'
+                        'h-7 w-7',
+                        item.isFavorite ? 'bg-rose-50 border-rose-200 text-rose-600' : 'text-muted-foreground'
                       )}
                     >
                       <Heart className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <p className="text-xs text-slate-700">{item.meaning}</p>
@@ -617,16 +624,18 @@ export function AiTutorPage() {
             Ask grammar, vocabulary, or Reading/Writing strategy questions in English or বাংলা.
           </p>
         </div>
-        <select
-          value={language}
-          onChange={(e) => setLanguage(e.target.value as 'en' | 'bn' | 'bilingual')}
-          aria-label="Tutor response language"
-          className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-        >
-          <option value="bilingual">English + বাংলা</option>
-          <option value="en">English Only</option>
-          <option value="bn">বাংলা Only</option>
-        </select>
+        <div className="w-40">
+          <NativeSelect
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as 'en' | 'bn' | 'bilingual')}
+            aria-label="Tutor response language"
+            className="text-xs font-medium"
+          >
+            <NativeSelectOption value="bilingual">English + বাংলা</NativeSelectOption>
+            <NativeSelectOption value="en">English Only</NativeSelectOption>
+            <NativeSelectOption value="bn">বাংলা Only</NativeSelectOption>
+          </NativeSelect>
+        </div>
       </div>
 
       <EndpointStatusBanner
@@ -644,14 +653,16 @@ export function AiTutorPage() {
               'Fix common Writing Task 2 comma splices',
               'How is Listening Band 7.5 calculated?',
             ].map((prompt) => (
-              <button
+              <Button
                 key={prompt}
                 type="button"
+                size="sm"
+                variant="secondary"
                 onClick={() => void handleSend(prompt)}
-                className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-brand-100 text-xs font-medium text-slate-700"
+                className="h-7 rounded-full px-3 text-xs font-medium"
               >
                 {prompt}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -685,11 +696,11 @@ export function AiTutorPage() {
             }}
             className="flex gap-2"
           >
-            <input
+            <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask your IELTS tutor..."
-              className="flex-1 h-10 px-3.5 rounded-lg border border-slate-300 text-sm"
+              className="flex-1 h-10 text-sm"
             />
             <Button type="submit" isLoading={sending} leftIcon={<Send className="h-4 w-4" />}>
               Send
@@ -814,12 +825,12 @@ export function TypingPracticePage() {
             })}
           </p>
 
-          <textarea
+          <Textarea
             rows={4}
             value={typed}
             onChange={(e) => handleChange(e.target.value)}
             placeholder="Start typing the paragraph above..."
-            className="w-full rounded-xl border border-slate-300 p-3.5 font-mono text-sm"
+            className="font-mono text-sm"
           />
 
           <div className="flex flex-wrap gap-3">

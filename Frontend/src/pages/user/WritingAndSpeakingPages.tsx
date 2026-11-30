@@ -25,6 +25,7 @@ import type { IeltsTrack, WritingEvaluationResult, WritingRewriteResponse } from
 import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
 import { RichTextEditor } from '@/components/forms/RichTextEditor';
 import { AudioRecorder } from '@/components/exam/AudioRecorder';
+import { Input, NativeSelect, NativeSelectOption, Textarea } from '@/components/ui';
 import { useCountdown } from '@/hooks/useCountdown';
 import { formatDurationClock } from '@/utils/format';
 import { normalizeApiError } from '@/utils/apiError';
@@ -301,35 +302,39 @@ export function AiRewriterPage() {
       <Card>
         <CardContent className="p-5 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={taskType}
-              onChange={(e) => setTaskType(e.target.value as 'TASK_1' | 'TASK_2')}
-              aria-label="Writing Task Type"
-              className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-            >
-              <option value="TASK_2">Task 2 Essay</option>
-              <option value="TASK_1">Task 1 Report / Letter</option>
-            </select>
-            <select
-              value={targetBand}
-              onChange={(e) => setTargetBand(Number(e.target.value))}
-              aria-label="Target Band Score"
-              className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-            >
-              {[7.0, 7.5, 8.0, 8.5, 9.0].map((b) => (
-                <option key={b} value={b}>
-                  Target Band {b.toFixed(1)}
-                </option>
-              ))}
-            </select>
+            <div className="w-48">
+              <NativeSelect
+                value={taskType}
+                onChange={(e) => setTaskType(e.target.value as 'TASK_1' | 'TASK_2')}
+                aria-label="Writing Task Type"
+                className="text-xs font-medium"
+              >
+                <NativeSelectOption value="TASK_2">Task 2 Essay</NativeSelectOption>
+                <NativeSelectOption value="TASK_1">Task 1 Report / Letter</NativeSelectOption>
+              </NativeSelect>
+            </div>
+            <div className="w-44">
+              <NativeSelect
+                value={targetBand}
+                onChange={(e) => setTargetBand(Number(e.target.value))}
+                aria-label="Target Band Score"
+                className="text-xs font-medium"
+              >
+                {[7.0, 7.5, 8.0, 8.5, 9.0].map((b) => (
+                  <NativeSelectOption key={b} value={b}>
+                    Target Band {b.toFixed(1)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
           </div>
 
-          <textarea
+          <Textarea
             rows={5}
             value={originalText}
             onChange={(e) => setOriginalText(e.target.value)}
             placeholder="Paste your IELTS essay paragraph or full answer here..."
-            className="w-full rounded-xl border border-slate-300 p-3.5 text-sm text-slate-900"
+            className="text-sm"
           />
 
           <Button
@@ -577,11 +582,11 @@ export function UserSpeakingPage() {
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <input
+                    <Input
                       value={examinerTranscript}
                       onChange={(e) => setExaminerTranscript(e.target.value)}
                       placeholder="Type or dictate response..."
-                      className="flex-1 h-9 px-3 rounded-lg border border-slate-300 text-xs"
+                      className="flex-1 text-xs"
                     />
                     <Button
                       size="sm"

@@ -19,6 +19,7 @@ import { formatDurationClock, cn } from '@/utils/format';
 import { useCountdown } from '@/hooks/useCountdown';
 import { Button } from '@/components/common/Button';
 import { Badge, Modal } from '@/components/common';
+import { Card, Textarea } from '@/components/ui';
 import { QuestionGroupRenderer } from '@/components/questions/QuestionGroupRenderer';
 import { AudioPlayer } from '@/components/exam/AudioPlayer';
 
@@ -201,20 +202,22 @@ export function ExamWorkspaceShell({
             </div>
           )}
 
-          <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            <Type className="h-3.5 w-3.5 text-slate-400 mx-1.5" />
+          <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
+            <Type className="h-3.5 w-3.5 text-muted-foreground mx-1.5" />
             {(['sm', 'md', 'lg'] as const).map((sz) => (
-              <button
+              <Button
                 key={sz}
                 type="button"
+                size="sm"
+                variant={fontScale === sz ? 'secondary' : 'ghost'}
                 onClick={() => setFontScale(sz)}
                 className={cn(
-                  'px-2 py-1 text-xs rounded-md uppercase font-medium',
-                  fontScale === sz ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
+                  'h-7 px-2 text-xs rounded-md uppercase font-medium',
+                  fontScale === sz ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
                 )}
               >
                 {sz}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -245,22 +248,19 @@ export function ExamWorkspaceShell({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {sections.map((sec, idx) => (
-            <button
+            <Button
               key={sec.id}
               type="button"
+              size="sm"
+              variant={idx === activeSectionIndex ? 'primary' : 'outline'}
               onClick={() => setActiveSectionIndex(idx)}
-              className={cn(
-                'px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors',
-                idx === activeSectionIndex
-                  ? 'bg-brand-600 text-white border-brand-600'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-              )}
+              className="text-xs font-semibold"
             >
               {sec.title}
-            </button>
+            </Button>
           ))}
         </div>
-        <span className="text-xs text-slate-500 font-medium">
+        <span className="text-xs text-muted-foreground font-medium">
           Answered {answeredCount} of {allQuestions.length} questions
         </span>
       </div>
@@ -271,12 +271,12 @@ export function ExamWorkspaceShell({
             <span className="text-xs font-semibold text-amber-900">Candidate Scratchpad Notes</span>
             <span className="text-[11px] text-amber-700">Saved automatically during active session</span>
           </div>
-          <textarea
+          <Textarea
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Jot down keywords, paragraph summaries, or listening clues..."
-            className="w-full rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-slate-800 focus:outline-none focus:border-amber-400"
+            className="border-amber-200 bg-background text-xs focus-visible:ring-amber-400"
           />
         </div>
       )}
@@ -378,14 +378,16 @@ export function ExamWorkspaceShell({
               <>
                 <div className="flex flex-wrap gap-1.5">
                   {activeSection.paragraphs.map((p) => (
-                    <button
+                    <Button
                       key={p.label}
                       type="button"
+                      size="sm"
+                      variant="secondary"
                       onClick={() => jumpToParagraph(p.label)}
-                      className="px-2 py-0.5 rounded bg-slate-100 hover:bg-brand-100 text-xs font-mono font-semibold text-slate-700"
+                      className="h-6 px-2 text-xs font-mono font-semibold"
                     >
                       ¶ {p.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
 
@@ -413,15 +415,17 @@ export function ExamWorkspaceShell({
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Your Text Highlights (select passage text to highlight)
                   </p>
-                  <button
+                  <Button
                     type="button"
+                    variant="link"
+                    size="sm"
                     onClick={() =>
                       setHighlights((prev) => prev.filter((h) => h.sectionId !== activeSection.id))
                     }
-                    className="text-[11px] text-red-600 hover:underline"
+                    className="h-auto p-0 text-[11px] text-destructive"
                   >
                     Clear highlights
-                  </button>
+                  </Button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {highlights
@@ -447,14 +451,16 @@ export function ExamWorkspaceShell({
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {activeSection.vocabularyGlossary.map((item) => (
-                      <button
+                      <Button
                         key={item.term}
                         type="button"
+                        size="sm"
+                        variant="mint"
                         onClick={() => setGlossaryWord(item)}
-                        className="px-2.5 py-1 rounded-full text-xs bg-mint-50 text-mint-700 border border-mint-200 hover:bg-mint-100 font-medium"
+                        className="h-7 px-2.5 rounded-full text-xs"
                       >
                         {item.term}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   {glossaryWord && (
@@ -466,13 +472,15 @@ export function ExamWorkspaceShell({
                             ({glossaryWord.partOfSpeech})
                           </span>
                         </span>
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
+                          variant="ghost"
                           onClick={() => setGlossaryWord(null)}
-                          className="text-slate-400 hover:text-white"
+                          className="h-6 px-2 text-xs text-slate-300 hover:text-white hover:bg-slate-800"
                         >
                           Close
-                        </button>
+                        </Button>
                       </div>
                       <p className="text-slate-200">{glossaryWord.meaning}</p>
                       {glossaryWord.bnMeaning && (
@@ -505,7 +513,7 @@ export function ExamWorkspaceShell({
       </div>
 
       {/* Question Navigator Palette */}
-      <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <Card className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {allQuestions.map((q) => {
             const ans = answers[q.id];
@@ -514,9 +522,11 @@ export function ExamWorkspaceShell({
               : typeof ans?.value === 'string' && ans.value.trim().length > 0;
             const isFlagged = Boolean(ans?.flagged);
             return (
-              <button
+              <Button
                 key={q.id}
                 type="button"
+                size="sm"
+                variant={isAnswered ? 'primary' : 'outline'}
                 onClick={() => {
                   setActiveSectionIndex(q.sectionIndex);
                   setActiveQuestionId(q.id);
@@ -528,16 +538,13 @@ export function ExamWorkspaceShell({
                   }, 50);
                 }}
                 className={cn(
-                  'h-7 min-w-7 px-1.5 rounded-md text-xs font-mono font-semibold border transition-colors',
-                  isAnswered
-                    ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100',
+                  'h-7 min-w-7 px-1.5 rounded-md text-xs font-mono font-semibold',
                   isFlagged && 'ring-2 ring-amber-400 ring-offset-1',
-                  activeQuestionId === q.id && 'outline outline-2 outline-slate-900'
+                  activeQuestionId === q.id && 'ring-2 ring-ring'
                 )}
               >
                 {q.questionNumber}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -560,7 +567,7 @@ export function ExamWorkspaceShell({
             Next Section
           </Button>
         </div>
-      </div>
+      </Card>
 
       <Modal
         open={confirmOpen}

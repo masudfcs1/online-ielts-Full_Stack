@@ -20,6 +20,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@/app/hooks/redux';
 import { setCurrency } from '@/app/store/uiSlice';
 import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import { NativeSelect, NativeSelectOption } from '@/components/ui';
 import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
 import { cn } from '@/utils/format';
@@ -192,17 +193,19 @@ export function SubscriptionPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <select
-            value={provider}
-            onChange={(e) => setProvider(e.target.value as typeof provider)}
-            aria-label="Payment provider"
-            className="h-9 px-3 rounded-lg border border-slate-300 text-xs font-medium bg-white"
-          >
-            <option value="bkash">bKash (BDT Pass)</option>
-            <option value="nagad">Nagad (BDT Pass)</option>
-            <option value="card">Card Gateway</option>
-            <option value="paddle">Paddle (Global USD)</option>
-          </select>
+          <div className="w-44">
+            <NativeSelect
+              value={provider}
+              onChange={(e) => setProvider(e.target.value as typeof provider)}
+              aria-label="Payment provider"
+              className="text-xs font-medium"
+            >
+              <NativeSelectOption value="bkash">bKash (BDT Pass)</NativeSelectOption>
+              <NativeSelectOption value="nagad">Nagad (BDT Pass)</NativeSelectOption>
+              <NativeSelectOption value="card">Card Gateway</NativeSelectOption>
+              <NativeSelectOption value="paddle">Paddle (Global USD)</NativeSelectOption>
+            </NativeSelect>
+          </div>
           <Button
             size="sm"
             variant="outline"

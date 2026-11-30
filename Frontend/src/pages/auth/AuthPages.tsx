@@ -16,6 +16,7 @@ import {
 } from '@/services/api/authApi';
 import { BrandLogo, Button, Card, CardContent } from '@/components/common';
 import { PasswordField, TextField } from '@/components/forms/FormFields';
+import { Checkbox, Input } from '@/components/ui';
 import { normalizeApiError } from '@/utils/apiError';
 import { getHomeRouteForRole } from '@/utils/format';
 import { useToast } from '@/hooks/useToast';
@@ -117,12 +118,15 @@ export function LoginPage() {
 
   const {
     register,
+    watch,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: { rememberMe: false },
   });
+  const rememberMe = Boolean(watch('rememberMe'));
 
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
     try {
@@ -157,11 +161,10 @@ export function LoginPage() {
           {...register('password')}
         />
         <div className="flex items-center justify-between text-xs">
-          <label className="inline-flex items-center gap-2 text-slate-600">
-            <input
-              type="checkbox"
-              className="rounded border-slate-300 text-brand-600"
-              {...register('rememberMe')}
+          <label className="inline-flex items-center gap-2 text-muted-foreground cursor-pointer">
+            <Checkbox
+              checked={rememberMe}
+              onCheckedChange={(checked) => setValue('rememberMe', Boolean(checked))}
             />
             Keep session for 30 days
           </label>
@@ -368,15 +371,15 @@ export function VerifyEmailPage() {
         </Button>
       </form>
 
-      <div className="pt-4 border-t border-slate-100 space-y-3">
-        <p className="text-xs font-semibold text-slate-700">Need a fresh verification token?</p>
+      <div className="pt-4 border-t border-border/70 space-y-3">
+        <p className="text-xs font-semibold text-foreground">Need a fresh verification token?</p>
         <div className="flex gap-2">
-          <input
+          <Input
             type="email"
             value={resendEmail}
             onChange={(e) => setResendEmail(e.target.value)}
             placeholder="Your registered email"
-            className="flex-1 h-9 px-3 rounded-lg border border-slate-300 text-xs"
+            className="flex-1 text-xs"
           />
           <Button
             size="sm"
@@ -388,13 +391,15 @@ export function VerifyEmailPage() {
           </Button>
         </div>
         {resendData?.data?.developmentToken && (
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="sm"
             onClick={() => setToken(resendData.data!.developmentToken!)}
-            className="text-xs text-brand-600 underline"
+            className="h-auto p-0 text-xs"
           >
             Fill returned development token
-          </button>
+          </Button>
         )}
       </div>
     </AuthFrame>

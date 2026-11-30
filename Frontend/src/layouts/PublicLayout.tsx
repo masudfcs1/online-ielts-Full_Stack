@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { BrandLogo, Button } from '@/components/common';
+import { Separator } from '@/components/ui/separator';
 import { useAppSelector } from '@/app/hooks/redux';
 import { getHomeRouteForRole } from '@/utils/format';
 
@@ -79,14 +80,16 @@ export function PublicLayout() {
             )}
           </div>
 
-          <button
+          <Button
             type="button"
+            size="icon"
+            variant="ghost"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+            className="md:hidden text-muted-foreground"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </Button>
         </div>
 
         {mobileOpen && (
@@ -180,7 +183,8 @@ export function PublicLayout() {
             </ul>
           </div>
         </div>
-        <div className="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+        <Separator className="bg-slate-800/80" />
+        <div className="py-4 text-center text-xs text-slate-500">
           © {new Date().getFullYear()} LexisBand IELTS Platform. All rights reserved.
         </div>
       </footer>

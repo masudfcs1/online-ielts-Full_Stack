@@ -1,8 +1,14 @@
-import { useEffect, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from './Button';
-import { cn } from '@/utils/format';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 
 interface ModalProps {
   open: boolean;
@@ -30,67 +36,21 @@ export function Modal({
   footer,
   size = 'md',
 }: ModalProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
-
   return (
-    <AnimatePresence>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
-            onClick={onClose}
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.15 }}
-            className={cn(
-              'relative z-10 w-full bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh]',
-              modalSizes[size]
-            )}
-          >
-            <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-100">
-              <div>
-                <h2 id="modal-title" className="text-base font-semibold text-slate-900">
-                  {title}
-                </h2>
-                {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close modal"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="p-6 overflow-y-auto exam-scroll">{children}</div>
-            {footer && (
-              <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
-                {footer}
-              </div>
-            )}
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
+      <DialogContent className={cn('p-0 gap-0 overflow-hidden', modalSizes[size])}>
+        <DialogHeader className="px-6 py-4 border-b border-border/70 text-left">
+          <DialogTitle>{title}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
+        </DialogHeader>
+        <div className="p-6 overflow-y-auto exam-scroll max-h-[65vh]">{children}</div>
+        {footer && (
+          <DialogFooter className="px-6 py-3.5 bg-muted/40 border-t border-border/70 gap-2">
+            {footer}
+          </DialogFooter>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -138,7 +98,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
+      <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
     </Modal>
   );
 }

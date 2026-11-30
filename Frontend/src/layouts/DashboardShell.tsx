@@ -20,6 +20,9 @@ import { useLogoutMutation } from '@/services/api/authApi';
 import { canAccessAdminPanel, canAccessSuperadminPanel } from '@/utils/rbac';
 import { cn, resolveAssetUrl } from '@/utils/format';
 import { Badge, BrandLogo } from '@/components/common';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface DashboardShellProps {
   panelTitle: string;
@@ -70,26 +73,30 @@ export function DashboardShell({
             <BrandLogo />
           )}
         </Link>
-        <button
+        <Button
           type="button"
+          size="icon"
+          variant="ghost"
           onClick={() => dispatch(toggleSidebar())}
           aria-label="Toggle sidebar width"
-          className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          className="hidden lg:inline-flex h-8 w-8 text-muted-foreground hover:text-foreground"
         >
           {collapsed ? (
             <PanelLeftOpen className="h-4 w-4" />
           ) : (
             <PanelLeftClose className="h-4 w-4" />
           )}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          size="icon"
+          variant="ghost"
           onClick={() => dispatch(setMobileNavOpen(false))}
           aria-label="Close mobile menu"
-          className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+          className="lg:hidden h-8 w-8 text-muted-foreground"
         >
           <X className="h-5 w-5" />
-        </button>
+        </Button>
       </div>
 
       {!collapsed && (
@@ -98,14 +105,14 @@ export function DashboardShell({
             {panelTitle}
           </Badge>
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input
+            <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 z-10" />
+            <Input
               type="search"
               value={navFilter}
               onChange={(e) => setNavFilter(e.target.value)}
               placeholder="Jump to module..."
               aria-label="Filter navigation menu"
-              className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-brand-500 focus:outline-none"
+              className="h-8 pl-8 pr-2.5 bg-muted/50 text-xs"
             />
           </div>
         </div>
@@ -174,18 +181,20 @@ export function DashboardShell({
             )}
           </div>
         )}
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           disabled={loggingOut}
           onClick={() => void handleLogout()}
           className={cn(
-            'w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 transition-colors',
+            'w-full justify-start gap-2 px-2.5 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive',
             collapsed && 'justify-center'
           )}
         >
           <LogOut className="h-4 w-4 shrink-0" />
           {!collapsed && <span>{loggingOut ? 'Signing out...' : 'Sign Out'}</span>}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -219,14 +228,16 @@ export function DashboardShell({
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <button
+            <Button
               type="button"
+              size="icon"
+              variant="ghost"
               onClick={() => dispatch(setMobileNavOpen(true))}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden text-muted-foreground"
             >
               <Menu className="h-5 w-5" />
-            </button>
+            </Button>
             <div className="min-w-0">
               <p className="text-xs text-slate-400 font-medium uppercase tracking-wider truncate">
                 {panelTitle}
@@ -257,19 +268,14 @@ export function DashboardShell({
 
             <Link
               to={profilePath}
-              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
+              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-border hover:bg-muted/50 transition-colors"
             >
-              {avatarSrc ? (
-                <img
-                  src={avatarSrc}
-                  alt={user?.name || 'Profile'}
-                  className="h-7 w-7 rounded-full object-cover border border-slate-200"
-                />
-              ) : (
-                <div className="h-7 w-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
+              <Avatar className="h-7 w-7 border border-border">
+                {avatarSrc && <AvatarImage src={avatarSrc} alt={user?.name || 'Profile'} />}
+                <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">
                   {(user?.name || user?.email || 'U').charAt(0).toUpperCase()}
-                </div>
-              )}
+                </AvatarFallback>
+              </Avatar>
               <div className="hidden sm:block text-left leading-tight">
                 <span className="block text-xs font-semibold text-slate-900 max-w-[120px] truncate">
                   {user?.name || user?.email}

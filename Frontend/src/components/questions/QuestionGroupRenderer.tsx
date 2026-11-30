@@ -7,8 +7,9 @@ import type {
 } from '@/types/ielts.types';
 import { QUESTION_TYPE_LABELS } from '@/constants/app';
 import { Badge } from '@/components/common/Card';
+import { Button, Checkbox, Input, NativeSelect, NativeSelectOption } from '@/components/ui';
 import { sanitizeHtml } from '@/utils/sanitize';
-import { cn } from '@/utils/format';
+import { cn } from '@/lib/utils';
 
 interface QuestionGroupRendererProps {
   group: QuestionGroup;
@@ -138,21 +139,17 @@ function QuestionRow({
             {choices.map((choice) => {
               const selected = value === choice;
               return (
-                <button
+                <Button
                   key={choice}
                   type="button"
+                  size="sm"
+                  variant={selected ? 'default' : 'outline'}
                   disabled={readOnly}
                   onClick={() => onAnswerChange(question.id, choice)}
-                  className={cn(
-                    'px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors',
-                    selected
-                      ? 'bg-brand-600 text-white border-brand-600'
-                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50',
-                    readOnly && 'opacity-80 cursor-default'
-                  )}
+                  className={cn('text-xs font-semibold', readOnly && 'opacity-80 cursor-default')}
                 >
                   {choice}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -220,19 +217,20 @@ function QuestionRow({
                 <label
                   key={opt.id}
                   className={cn(
-                    'flex items-start gap-2.5 rounded-lg border p-2.5 text-sm cursor-pointer',
-                    checked ? 'border-brand-500 bg-brand-50/60' : 'border-slate-200 hover:bg-slate-50'
+                    'flex items-start gap-2.5 rounded-lg border p-2.5 text-sm cursor-pointer transition-colors',
+                    checked
+                      ? 'border-primary bg-primary/5 text-foreground'
+                      : 'border-border hover:bg-muted/50 text-foreground'
                   )}
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={checked}
                     disabled={readOnly || (!checked && selectedList.length >= maxSel)}
-                    onChange={() => toggleOption(opt.label)}
-                    className="mt-0.5 rounded text-brand-600 focus:ring-brand-500"
+                    onCheckedChange={() => toggleOption(opt.label)}
+                    className="mt-0.5"
                   />
                   <span>
-                    <strong className="font-mono text-xs mr-1.5 text-brand-700">{opt.label}</strong>
+                    <strong className="font-mono text-xs mr-1.5 text-primary">{opt.label}</strong>
                     {opt.text}
                   </span>
                 </label>
@@ -249,30 +247,31 @@ function QuestionRow({
       case 'MAP_DIAGRAM_LABELLING': {
         if (options && options.length > 0) {
           return (
-            <select
-              value={typeof value === 'string' ? value : ''}
-              disabled={readOnly}
-              onChange={(e) => onAnswerChange(question.id, e.target.value)}
-              aria-label={`Answer for question ${question.questionNumber}`}
-              className="w-full sm:w-80 h-9 px-3 rounded-lg border border-slate-300 text-sm bg-white text-slate-900 focus:border-brand-500 focus:outline-none"
-            >
-              <option value="">Select matching option...</option>
-              {options.map((opt) => (
-                <option key={opt.id} value={opt.label}>
-                  {opt.label} — {opt.text}
-                </option>
-              ))}
-            </select>
+            <div className="w-full sm:w-80">
+              <NativeSelect
+                value={typeof value === 'string' ? value : ''}
+                disabled={readOnly}
+                onChange={(e) => onAnswerChange(question.id, e.target.value)}
+                aria-label={`Answer for question ${question.questionNumber}`}
+              >
+                <NativeSelectOption value="">Select matching option...</NativeSelectOption>
+                {options.map((opt) => (
+                  <NativeSelectOption key={opt.id} value={opt.label}>
+                    {opt.label} — {opt.text}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
           );
         }
         return (
-          <input
+          <Input
             type="text"
             value={typeof value === 'string' ? value : ''}
             disabled={readOnly}
             onChange={(e) => onAnswerChange(question.id, e.target.value)}
             placeholder="Enter option letter..."
-            className="w-full sm:w-56 h-9 px-3 rounded-lg border border-slate-300 text-sm"
+            className="w-full sm:w-56"
           />
         );
       }
@@ -283,7 +282,7 @@ function QuestionRow({
         // FLOW_CHART_COMPLETION, DIAGRAM_LABEL_COMPLETION, SHORT_ANSWER, FORM_COMPLETION
         return (
           <div className="flex flex-wrap items-center gap-2">
-            <input
+            <Input
               type="text"
               value={typeof value === 'string' ? value : ''}
               disabled={readOnly}
@@ -294,10 +293,10 @@ function QuestionRow({
                   : 'Type your answer...'
               }
               aria-label={`Answer for question ${question.questionNumber}`}
-              className="w-full sm:w-80 h-9 px-3 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
+              className="w-full sm:w-80"
             />
             {question.wordLimit && (
-              <span className="text-[11px] font-mono text-slate-500">
+              <span className="text-[11px] font-mono text-muted-foreground">
                 Max {question.wordLimit} word(s)
               </span>
             )}
@@ -332,19 +331,19 @@ function QuestionRow({
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-[11px] font-mono text-slate-400">{question.marks}m</span>
           {onToggleFlag && !readOnly && (
-            <button
+            <Button
               type="button"
+              size="icon"
+              variant={answer?.flagged ? 'secondary' : 'outline'}
               onClick={() => onToggleFlag(question.id)}
               aria-label={`Mark question ${question.questionNumber} for review`}
               className={cn(
-                'p-1.5 rounded-lg border transition-colors',
-                answer?.flagged
-                  ? 'bg-amber-100 border-amber-300 text-amber-800'
-                  : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
+                'h-7 w-7',
+                answer?.flagged && 'bg-amber-100 border-amber-300 text-amber-800 hover:bg-amber-200'
               )}
             >
               <Flag className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -375,15 +374,17 @@ function QuestionRow({
               </span>
             </div>
             {(result?.evidenceParagraph || question.evidenceParagraph) && onJumpToParagraph && (
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() =>
                   onJumpToParagraph((result?.evidenceParagraph || question.evidenceParagraph)!)
                 }
-                className="text-brand-600 hover:underline font-medium"
+                className="h-auto p-0 text-xs font-medium"
               >
                 Jump to Paragraph {result?.evidenceParagraph || question.evidenceParagraph}
-              </button>
+              </Button>
             )}
           </div>
           {(result?.explanation || question.explanation) && (

@@ -26,19 +26,18 @@ export function PublicPricingPage() {
             strictly through configured backend payment endpoints.
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 p-1 bg-white">
+        <div className="inline-flex rounded-xl border border-border p-1 bg-muted/60">
           {(['BDT', 'USD'] as const).map((cur) => (
-            <button
+            <Button
               key={cur}
               type="button"
+              size="sm"
+              variant={currency === cur ? 'primary' : 'ghost'}
               onClick={() => dispatch(setCurrency(cur))}
-              className={cn(
-                'px-3.5 py-1.5 rounded-lg text-xs font-semibold',
-                currency === cur ? 'bg-slate-900 text-white' : 'text-slate-600'
-              )}
+              className="px-3.5 h-8 rounded-lg text-xs"
             >
               {cur}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

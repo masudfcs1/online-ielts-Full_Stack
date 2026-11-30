@@ -28,6 +28,7 @@ import {
   SAMPLE_CATEGORIES,
 } from '@/fixtures/publicDemoData';
 import type { IeltsSkill, IeltsTest, IeltsTrack, PublishStatus, TestCategory, TestCollectionType } from '@/types/ielts.types';
+import { NativeSelect, NativeSelectOption } from '@/components/ui';
 import {
   Badge,
   Button,
@@ -321,17 +322,19 @@ export function AdminContentManagementPage({
           selectedKeys={selectedIds}
           onSelectionChange={setSelectedIds}
           filters={
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as PublishStatus | '')}
-              aria-label="Filter by publish status"
-              className="h-9 px-3 rounded-lg border border-slate-300 text-xs bg-white"
-            >
-              <option value="">All Statuses</option>
-              <option value="DRAFT">DRAFT</option>
-              <option value="PUBLISHED">PUBLISHED</option>
-              <option value="ARCHIVED">ARCHIVED</option>
-            </select>
+            <div className="w-36">
+              <NativeSelect
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as PublishStatus | '')}
+                aria-label="Filter by publish status"
+                className="text-xs"
+              >
+                <NativeSelectOption value="">All Statuses</NativeSelectOption>
+                <NativeSelectOption value="DRAFT">DRAFT</NativeSelectOption>
+                <NativeSelectOption value="PUBLISHED">PUBLISHED</NativeSelectOption>
+                <NativeSelectOption value="ARCHIVED">ARCHIVED</NativeSelectOption>
+              </NativeSelect>
+            </div>
           }
           actions={
             selectedIds.length > 0 && (

@@ -1,5 +1,11 @@
 import type { HTMLAttributes, ReactNode } from 'react';
-import { cn } from '@/utils/format';
+import {
+  Card as ShadcnCard,
+  CardHeader as ShadcnCardHeader,
+  CardContent as ShadcnCardContent,
+} from '@/components/ui/card';
+import { Badge as ShadcnBadge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export function Card({
   className,
@@ -7,15 +13,9 @@ export function Card({
   ...props
 }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
-    <div
-      className={cn(
-        'bg-white rounded-xl border border-slate-200/90 shadow-soft',
-        className
-      )}
-      {...props}
-    >
+    <ShadcnCard className={cn('shadow-soft border-border/80', className)} {...props}>
       {children}
-    </div>
+    </ShadcnCard>
   );
 }
 
@@ -26,7 +26,11 @@ export function CardHeader({
   className?: string;
   children: ReactNode;
 }) {
-  return <div className={cn('px-5 py-4 border-b border-slate-100', className)}>{children}</div>;
+  return (
+    <ShadcnCardHeader className={cn('px-5 py-4 border-b border-border/60 space-y-0', className)}>
+      {children}
+    </ShadcnCardHeader>
+  );
 }
 
 export function CardContent({
@@ -36,18 +40,21 @@ export function CardContent({
   className?: string;
   children: ReactNode;
 }) {
-  return <div className={cn('p-5', className)}>{children}</div>;
+  return <ShadcnCardContent className={cn('p-5', className)}>{children}</ShadcnCardContent>;
 }
 
 type BadgeTone = 'neutral' | 'brand' | 'mint' | 'amber' | 'red' | 'slate';
 
-const badgeTones: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
-  brand: 'bg-brand-50 text-brand-700 border-brand-200',
-  mint: 'bg-mint-50 text-mint-700 border-mint-200',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200',
-  red: 'bg-red-50 text-red-700 border-red-200',
-  slate: 'bg-slate-900 text-white border-slate-900',
+const badgeVariantMap: Record<
+  BadgeTone,
+  'secondary' | 'brand' | 'mint' | 'amber' | 'destructive' | 'default'
+> = {
+  neutral: 'secondary',
+  brand: 'brand',
+  mint: 'mint',
+  amber: 'amber',
+  red: 'destructive',
+  slate: 'default',
 };
 
 export function Badge({
@@ -60,14 +67,15 @@ export function Badge({
   children: ReactNode;
 }) {
   return (
-    <span
+    <ShadcnBadge
+      variant={badgeVariantMap[tone]}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-        badgeTones[tone],
+        'rounded-full font-medium',
+        tone === 'slate' && 'bg-slate-900 text-white hover:bg-slate-900',
         className
       )}
     >
       {children}
-    </span>
+    </ShadcnBadge>
   );
 }

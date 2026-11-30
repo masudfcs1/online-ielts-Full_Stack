@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
-  ChevronDown,
   Clock,
   FileCheck2,
   GraduationCap,
@@ -19,7 +18,25 @@ import {
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks/redux';
 import { setCurrency } from '@/app/store/uiSlice';
-import { Button } from '@/components/common';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Avatar,
+  AvatarFallback,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Progress,
+  Separator,
+  Slider,
+} from '@/components/ui';
 import { HeroExamWorkbench } from '@/components/landing/HeroExamWorkbench';
 import { ModuleExplorer } from '@/components/landing/ModuleExplorer';
 import { BandTrajectoryCard } from '@/components/landing/LandingVisualBento';
@@ -30,7 +47,7 @@ import {
   SAMPLE_WRITING_EVALUATION,
   SAMPLE_WRITING_REWRITE,
 } from '@/fixtures/publicDemoData';
-import { cn } from '@/utils/format';
+import { cn } from '@/lib/utils';
 
 const FAQ_ITEMS = [
   {
@@ -130,64 +147,62 @@ export function LandingPage() {
   const [studyTargetBand, setStudyTargetBand] = useState(7.5);
   const [selectedTutorIdx, setSelectedTutorIdx] = useState(0);
   const [vocabFlipped, setVocabFlipped] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="bg-white text-slate-900 overflow-x-hidden">
-      {/* 1. Centered Flagship Hero + Panoramic Interactive Console */}
-      <section className="relative bg-gradient-to-b from-[#F4F7FF] via-white to-white pt-14 pb-20 lg:pt-20 lg:pb-28 border-b border-slate-200/70">
+    <div className="bg-background text-foreground overflow-x-hidden">
+      {/* 1. Centered Flagship Hero + Panoramic shadcn CBT Console */}
+      <section className="relative bg-gradient-to-b from-[#F4F7FF] via-background to-background pt-14 pb-20 lg:pt-20 lg:pb-28 border-b border-border">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-editorial-dots opacity-60 pointer-events-none"
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-          {/* Centered Authoritative Headline Block */}
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-soft ring-1 ring-slate-900/[0.08]">
+            <Badge
+              variant="outline"
+              className="rounded-full bg-background/90 px-4 py-1.5 shadow-soft text-xs font-semibold text-foreground/80"
+            >
               <span className="h-2 w-2 rounded-full bg-mint-600 animate-pulse" />
-              <span className="text-xs font-semibold text-slate-700">
-                2026 Computer-Delivered IELTS Suite · Academic &amp; General Training
-              </span>
-            </div>
+              <span>2026 Computer-Delivered IELTS Suite · Academic &amp; General Training</span>
+            </Badge>
 
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-slate-950 leading-[1.03]">
-              Score <span className="text-brand-600">Band 8.0+</span> with Real Exam Simulation &amp;{' '}
-              <span className="font-serif italic font-semibold text-slate-800">
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] text-foreground leading-[1.03]">
+              Score <span className="text-primary">Band 8.0+</span> with Real Exam Simulation &amp;{' '}
+              <span className="font-serif italic font-semibold text-foreground/80">
                 AI Precision.
               </span>
             </h1>
 
-            <p className="text-base sm:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-base sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
               Practice inside a true split-screen CBT exam room across all 18 Reading &amp; Listening
               formats, sharpen essays with 4-criterion AI diagnostics, and master weak areas with{' '}
-              <span className="text-slate-900 font-semibold">EN + বাংলা</span> coaching.
+              <span className="text-foreground font-semibold">EN + বাংলা</span> coaching.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
               <Link to="/register">
                 <Button
                   size="lg"
-                  variant="primary"
                   className="rounded-full px-7 h-12 text-[15px] shadow-[0_14px_30px_-8px_rgba(37,99,235,0.48)]"
-                  rightIcon={<ArrowRight className="h-4 w-4" />}
                 >
                   Start Free Practice
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
               <Link to="/demo">
                 <Button
                   size="lg"
                   variant="outline"
-                  className="rounded-full px-6 h-12 text-[15px] bg-white hover:bg-slate-50 border-slate-300 shadow-soft"
-                  leftIcon={<Play className="h-3.5 w-3.5 text-brand-600 fill-brand-600" />}
+                  className="rounded-full px-6 h-12 text-[15px] bg-background shadow-soft"
                 >
+                  <Play className="h-3.5 w-3.5 text-primary fill-primary" />
                   Explore Demo Tests
                 </Button>
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-xs font-medium text-slate-500 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-xs font-medium text-muted-foreground pt-1">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> Try live sample exams with zero
                 signup
@@ -201,24 +216,23 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Full-Bleed Panoramic Product Showcase Console */}
           <HeroExamWorkbench />
         </div>
       </section>
 
-      {/* 2. Seamless Architectural Proof Strip (Zero Card Borders) */}
-      <section className="bg-white border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+      {/* 2. Seamless Architectural Proof Strip */}
+      <section className="bg-background border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
           {PLATFORM_PILLARS.map((item) => {
             const Icon = item.icon;
             return (
               <div key={item.title} className="py-8 sm:px-6 first:pl-0 last:pr-0 space-y-2">
-                <div className="flex items-center gap-2 text-brand-700 font-mono text-xs font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-primary font-mono text-xs font-bold uppercase tracking-wider">
                   <Icon className="h-4 w-4" />
                   <span>{item.metric}</span>
                 </div>
-                <h2 className="text-sm font-extrabold text-slate-950">{item.title}</h2>
-                <p className="text-xs text-slate-600 leading-relaxed">{item.detail}</p>
+                <h2 className="text-sm font-extrabold text-foreground">{item.title}</h2>
+                <p className="text-xs text-muted-foreground leading-relaxed">{item.detail}</p>
               </div>
             );
           })}
@@ -226,26 +240,22 @@ export function LandingPage() {
       </section>
 
       {/* 3. Interactive Four-Module Explorer */}
-      <section id="modules" className="py-24 bg-[#F8FAFC] border-b border-slate-200/70">
+      <section id="modules" className="py-24 bg-muted/35 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2.5">
-              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-brand-700">
+              <Badge variant="brand" className="font-mono uppercase tracking-wider">
                 Core IELTS Modules
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
+              </Badge>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-foreground">
                 Every Skill Workspace Built to Exam Standard
               </h2>
             </div>
-            <Link to="/demo">
-              <Button
-                variant="outline"
-                className="bg-white rounded-full px-5"
-                rightIcon={<ArrowUpRight className="h-4 w-4" />}
-              >
-                Open Public Demo Hub
-              </Button>
-            </Link>
+            <Button asChild variant="outline" className="bg-background rounded-full px-5">
+              <Link to="/demo">
+                Open Public Demo Hub <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
 
           <ModuleExplorer />
@@ -253,40 +263,37 @@ export function LandingPage() {
       </section>
 
       {/* 4. Practice Mode vs Exam Mode & Track Comparison */}
-      <section className="py-24 bg-white border-b border-slate-200/70">
+      <section className="py-24 bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 rounded-2xl bg-[#F8FAFC] p-7 sm:p-9 ring-1 ring-slate-900/[0.05] flex flex-col justify-between gap-7">
+          <Card className="lg:col-span-7 bg-muted/35 border-border/80 flex flex-col justify-between p-7 sm:p-9 gap-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-brand-700">
+                <Badge variant="brand" className="font-mono mb-1.5">
                   Engine Rules
-                </span>
-                <h3 className="text-2xl font-extrabold text-slate-950 mt-0.5">
+                </Badge>
+                <h3 className="text-2xl font-extrabold text-foreground">
                   Practice Mode vs Exam Mode
                 </h3>
               </div>
 
-              <div className="inline-flex rounded-full p-1 bg-white shadow-soft ring-1 ring-slate-900/[0.06]">
+              <div className="inline-flex rounded-full p-1 bg-background border border-border shadow-soft">
                 {(['PRACTICE', 'EXAM'] as const).map((tab) => (
-                  <button
+                  <Button
                     key={tab}
                     type="button"
+                    size="sm"
+                    variant={modeTab === tab ? 'dark' : 'ghost'}
                     onClick={() => setModeTab(tab)}
-                    className={cn(
-                      'px-4 py-1.5 rounded-full text-xs font-mono font-semibold transition-all',
-                      modeTab === tab
-                        ? 'bg-slate-950 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-950'
-                    )}
+                    className="rounded-full font-mono text-xs px-4"
                   >
                     {tab}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
 
             {modeTab === 'PRACTICE' ? (
-              <div className="space-y-3.5 bg-white rounded-xl p-6 shadow-soft text-sm text-slate-700">
+              <Card className="p-6 shadow-soft space-y-3.5 text-sm text-foreground/85">
                 <p className="flex gap-3 items-start">
                   <CheckCircle2 className="h-4 w-4 text-mint-600 shrink-0 mt-0.5" />
                   Untimed or flexible pacing with pause, highlighting &amp; autosave across sessions.
@@ -299,86 +306,81 @@ export function LandingPage() {
                   <CheckCircle2 className="h-4 w-4 text-mint-600 shrink-0 mt-0.5" />
                   Replayable Listening audio with playback speed controls and full study transcripts.
                 </p>
-              </div>
+              </Card>
             ) : (
-              <div className="space-y-3.5 bg-white rounded-xl p-6 shadow-soft ring-1 ring-red-500/15 text-sm text-slate-700">
+              <Card className="p-6 shadow-soft border-destructive/25 space-y-3.5 text-sm text-foreground/85">
                 <p className="flex gap-3 items-start">
-                  <Clock className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                  <Clock className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                   Strict exam countdown timer with automatic section submission.
                 </p>
                 <p className="flex gap-3 items-start">
-                  <Clock className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                  <Clock className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                   Single-play audio restriction and locked transcripts during active exam.
                 </p>
                 <p className="flex gap-3 items-start">
-                  <Clock className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                  <Clock className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                   Answers &amp; explanations stay hidden until full submission completes.
                 </p>
-              </div>
+              </Card>
             )}
 
-            <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Server-validated attempt timing &amp; answer-key isolation</span>
-              <Link to="/demo/reading" className="font-semibold text-brand-700 hover:underline">
-                Try Reading Simulator →
-              </Link>
+              <Button asChild variant="link" size="sm" className="px-0 h-auto font-semibold">
+                <Link to="/demo/reading">Try Reading Simulator →</Link>
+              </Button>
             </div>
-          </div>
+          </Card>
 
-          <div className="lg:col-span-5 rounded-2xl bg-white p-7 sm:p-9 shadow-[0_2px_24px_-6px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.06] flex flex-col justify-between gap-7">
+          <Card className="lg:col-span-5 shadow-card border-border/80 flex flex-col justify-between p-7 sm:p-9 gap-7">
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xl font-extrabold text-slate-950">Academic vs GT Track</h3>
-                <div className="inline-flex rounded-full p-1 bg-slate-100">
+                <CardTitle className="text-xl font-extrabold">Academic vs GT Track</CardTitle>
+                <div className="inline-flex rounded-full p-1 bg-muted">
                   {(['ACADEMIC', 'GENERAL'] as const).map((tab) => (
-                    <button
+                    <Button
                       key={tab}
                       type="button"
+                      size="sm"
+                      variant={trackTab === tab ? 'default' : 'ghost'}
                       onClick={() => setTrackTab(tab)}
-                      className={cn(
-                        'px-3 py-1 rounded-full text-xs font-semibold transition-all',
-                        trackTab === tab ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
-                      )}
+                      className="rounded-full text-xs px-3"
                     >
                       {tab === 'ACADEMIC' ? 'Academic' : 'General Training'}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
               {trackTab === 'ACADEMIC' ? (
-                <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
+                <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                   <p>
                     Engineered for university degrees and medical/professional registration. Pairs
                     dense academic passages with Writing Task 1 charts, maps &amp; process diagrams.
                   </p>
-                  <p className="rounded-xl bg-brand-50/70 px-4 py-3 text-xs font-medium text-brand-900">
-                    Includes: Full Academic Mock #01 · Archive 2025 · 15 Reading Drill Types
-                  </p>
+                  <Badge variant="brand" className="w-full justify-start py-2.5 px-3.5 rounded-xl font-medium">
+                    Includes: Full Academic Mock #01 · Archive 2025 · 15 Reading Drills
+                  </Badge>
                 </div>
               ) : (
-                <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
+                <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                   <p>
                     Built for migration and international career visas. Features realistic workplace
                     safety handbooks and schedules plus Formal &amp; Semi-formal Task 1 letters.
                   </p>
-                  <p className="rounded-xl bg-mint-50 px-4 py-3 text-xs font-medium text-mint-900">
+                  <Badge variant="mint" className="w-full justify-start py-2.5 px-3.5 rounded-xl font-medium">
                     Includes: Workplace Handbook GT · Tool Library Archive · Letter Models
-                  </p>
+                  </Badge>
                 </div>
               )}
             </div>
 
-            <Link to="/demo/mock-test">
-              <Button
-                variant="outline"
-                className="w-full rounded-full"
-                rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-              >
-                Preview Full Mock Interface
-              </Button>
-            </Link>
-          </div>
+            <Button asChild variant="outline" className="w-full rounded-full">
+              <Link to="/demo/mock-test">
+                Preview Full Mock Interface <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          </Card>
         </div>
       </section>
 
@@ -387,14 +389,14 @@ export function LandingPage() {
         <div aria-hidden="true" className="absolute inset-0 bg-editorial-grid-dark opacity-90" />
         <div
           aria-hidden="true"
-          className="absolute -top-32 right-0 h-96 w-96 rounded-full bg-brand-600/20 blur-3xl pointer-events-none"
+          className="absolute -top-32 right-0 h-96 w-96 rounded-full bg-primary/20 blur-3xl pointer-events-none"
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-6">
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-mint-300">
+            <Badge className="bg-mint-500/15 text-mint-300 border-mint-500/30 font-mono">
               <Sparkles className="h-3.5 w-3.5" /> AI Writing &amp; Speaking Lab
-            </span>
+            </Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-[1.08]">
               Pinpoint Every Grammar Slip &amp; Upgrade Essays to Band 8.5
             </h2>
@@ -403,32 +405,30 @@ export function LandingPage() {
               Cambridge descriptors, inline sentence rewrites, and targeted vocabulary replacements.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <Link to="/demo/writing">
-                <Button variant="mint" className="rounded-full px-6 h-11 font-semibold">
-                  Try Writing &amp; Rewriter Demo
-                </Button>
-              </Link>
-              <Link to="/demo/speaking">
-                <Button
-                  variant="outline"
-                  className="bg-white/5 text-white border-white/15 hover:bg-white/10 rounded-full px-5 h-11"
-                >
-                  Try Speaking Studio
-                </Button>
-              </Link>
+              <Button asChild variant="mint" size="lg" className="rounded-full px-6">
+                <Link to="/demo/writing">Try Writing &amp; Rewriter Demo</Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="bg-white/5 text-white border-white/15 hover:bg-white/10 hover:text-white rounded-full px-5"
+              >
+                <Link to="/demo/speaking">Try Speaking Studio</Link>
+              </Button>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl bg-white/[0.04] backdrop-blur-xl ring-1 ring-white/10 p-6 sm:p-8 space-y-6 shadow-2xl">
+            <Card className="bg-white/[0.04] backdrop-blur-xl border-white/10 text-white p-6 sm:p-8 space-y-6 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
                 <span className="text-xs font-mono uppercase tracking-wider text-slate-400">
                   Annotated Criterion Evaluation
                 </span>
-                <span className="font-mono text-sm font-bold text-mint-300 bg-mint-500/15 px-3 py-1 rounded-full">
+                <Badge className="bg-mint-500/15 text-mint-300 border-mint-500/30 font-mono">
                   Band {SAMPLE_WRITING_REWRITE.originalEstimatedBand.toFixed(1)} →{' '}
                   {SAMPLE_WRITING_REWRITE.rewrittenEstimatedBand.toFixed(1)}
-                </span>
+                </Badge>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -438,17 +438,16 @@ export function LandingPage() {
                       <span className="text-slate-300 font-medium">{c.label}</span>
                       <span className="font-mono font-bold text-white">{c.band.toFixed(1)}</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-brand-500 to-mint-400"
-                        style={{ width: `${(c.band / 9) * 100}%` }}
-                      />
-                    </div>
+                    <Progress
+                      value={(c.band / 9) * 100}
+                      className="h-1.5 bg-white/10"
+                      indicatorClassName="bg-gradient-to-r from-primary to-mint-500"
+                    />
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-xl bg-black/35 p-4 text-xs sm:text-sm leading-relaxed space-y-2">
+              <div className="rounded-xl bg-black/35 border border-white/10 p-4 text-xs sm:text-sm leading-relaxed space-y-2">
                 <p className="text-rose-300 line-through">
                   {SAMPLE_WRITING_EVALUATION.grammarMistakes[0].original}
                 </p>
@@ -460,19 +459,19 @@ export function LandingPage() {
               <p className="text-[11px] text-slate-400">
                 {SAMPLE_WRITING_EVALUATION.isOfficialDisclaimer}
               </p>
-            </div>
+            </Card>
           </div>
         </div>
       </section>
 
-      {/* 6. Connected Study System (Trajectory, Planner, EN + বাংলা Tutor, Flashcard) */}
-      <section id="features" className="py-24 bg-[#F8FAFC] border-b border-slate-200/70">
+      {/* 6. Connected Study System (Trajectory, Radix Slider Planner, Tutor & Vocab) */}
+      <section id="features" className="py-24 bg-muted/35 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl space-y-2.5">
-            <span className="text-xs font-mono font-semibold uppercase tracking-widest text-brand-700">
+            <Badge variant="brand" className="font-mono uppercase tracking-wider">
               Complete Learning Suite
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
+            </Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-foreground">
               Diagnostics, Study Roadmaps, Bilingual Tutor &amp; Vocabulary
             </h2>
           </div>
@@ -483,113 +482,111 @@ export function LandingPage() {
             </div>
 
             <div className="lg:col-span-7 flex flex-col gap-7">
-              {/* Target Band Planner */}
-              <div className="rounded-2xl bg-white p-7 shadow-[0_2px_24px_-6px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] space-y-5">
+              <Card className="shadow-card border-border/80 p-7 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-brand-600" />
-                    <h3 className="text-base font-extrabold text-slate-950">
+                    <CalendarDays className="h-4 w-4 text-primary" />
+                    <h3 className="text-base font-extrabold text-foreground">
                       Personalized Target Study Plan
                     </h3>
                   </div>
-                  <span className="font-mono text-xs font-extrabold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">
+                  <Badge variant="brand" className="font-mono">
                     Target Band {studyTargetBand.toFixed(1)}
-                  </span>
+                  </Badge>
                 </div>
 
-                <input
-                  type="range"
+                <Slider
                   min={5.5}
                   max={9.0}
                   step={0.5}
-                  value={studyTargetBand}
-                  onChange={(e) => setStudyTargetBand(Number(e.target.value))}
+                  value={[studyTargetBand]}
+                  onValueChange={(vals) => setStudyTargetBand(vals[0] ?? 7.5)}
                   aria-label="Target Band Score"
-                  className="w-full accent-brand-600 cursor-pointer"
+                  className="py-2"
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="rounded-xl bg-slate-50 p-3.5">
-                    <p className="text-slate-500">Reading Drills</p>
-                    <p className="font-mono font-bold text-slate-950 mt-1">
+                  <Card className="p-3.5 shadow-none bg-muted/40">
+                    <p className="text-muted-foreground">Reading Drills</p>
+                    <p className="font-mono font-bold text-foreground mt-1">
                       {studyTargetBand >= 7.5 ? '4 sessions / wk' : '3 sessions / wk'}
                     </p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 p-3.5">
-                    <p className="text-slate-500">Timed Essays</p>
-                    <p className="font-mono font-bold text-slate-950 mt-1">
+                  </Card>
+                  <Card className="p-3.5 shadow-none bg-muted/40">
+                    <p className="text-muted-foreground">Timed Essays</p>
+                    <p className="font-mono font-bold text-foreground mt-1">
                       {studyTargetBand >= 7.5 ? '4 essays / wk' : '2 essays / wk'}
                     </p>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 p-3.5">
-                    <p className="text-slate-500">Speaking &amp; Listening</p>
-                    <p className="font-mono font-bold text-slate-950 mt-1">3 sessions / wk</p>
-                  </div>
+                  </Card>
+                  <Card className="p-3.5 shadow-none bg-muted/40">
+                    <p className="text-muted-foreground">Speaking &amp; Listening</p>
+                    <p className="font-mono font-bold text-foreground mt-1">3 sessions / wk</p>
+                  </Card>
                 </div>
-              </div>
+              </Card>
 
-              {/* Bilingual Tutor + Interactive Vocab Flip */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-7 flex-1">
-                <div className="md:col-span-7 rounded-2xl bg-white p-6 shadow-[0_2px_24px_-6px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] flex flex-col justify-between gap-4">
+                <Card className="md:col-span-7 shadow-card border-border/80 p-6 flex flex-col justify-between gap-4">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-foreground">
                       <Bot className="h-4 w-4 text-mint-600" /> EN + বাংলা AI Tutor
                     </span>
-                    <span className="text-[10px] font-mono text-mint-700 bg-mint-50 px-2.5 py-0.5 rounded-full font-semibold">
+                    <Badge variant="mint" className="font-mono">
                       24/7 Support
-                    </span>
+                    </Badge>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
                     {AI_TUTOR_SAMPLES.map((sample, idx) => (
-                      <button
+                      <Button
                         key={sample.prompt}
                         type="button"
+                        size="sm"
+                        variant={selectedTutorIdx === idx ? 'dark' : 'secondary'}
                         onClick={() => setSelectedTutorIdx(idx)}
-                        className={cn(
-                          'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all text-left',
-                          selectedTutorIdx === idx
-                            ? 'bg-slate-950 text-white'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200/70'
-                        )}
+                        className="h-auto py-1.5 px-2.5 text-[11px] font-semibold text-left whitespace-normal"
                       >
                         {sample.prompt}
-                      </button>
+                      </Button>
                     ))}
                   </div>
 
-                  <div className="rounded-xl bg-slate-50 p-4 text-xs space-y-2">
-                    <p className="text-slate-800 leading-relaxed">
+                  <div className="rounded-xl bg-muted/50 border border-border/70 p-4 text-xs space-y-2">
+                    <p className="text-foreground/90 leading-relaxed">
                       <strong>EN:</strong> {AI_TUTOR_SAMPLES[selectedTutorIdx].replyEn}
                     </p>
-                    <p className="text-mint-800 leading-relaxed border-t border-slate-200/70 pt-2">
+                    <Separator />
+                    <p className="text-mint-800 leading-relaxed">
                       <strong>বাংলা:</strong> {AI_TUTOR_SAMPLES[selectedTutorIdx].replyBn}
                     </p>
                   </div>
-                </div>
+                </Card>
 
-                <div className="md:col-span-5 rounded-2xl bg-white p-6 shadow-[0_2px_24px_-6px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] flex flex-col justify-between gap-4">
+                <Card className="md:col-span-5 shadow-card border-border/80 p-6 flex flex-col justify-between gap-4">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950">
-                      <GraduationCap className="h-4 w-4 text-brand-600" /> Flashcard
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-foreground">
+                      <GraduationCap className="h-4 w-4 text-primary" /> Flashcard
                     </span>
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
+                      size="sm"
                       onClick={() => setVocabFlipped((v) => !v)}
-                      className="text-[11px] font-mono font-semibold text-brand-700 hover:underline"
+                      className="h-auto p-0 font-mono text-[11px] font-semibold"
                     >
                       {vocabFlipped ? 'Word' : 'Flip Card'}
-                    </button>
+                    </Button>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => setVocabFlipped((v) => !v)}
-                    className="flex-1 w-full text-left rounded-xl bg-gradient-to-br from-brand-50/75 to-mint-50/60 p-4 flex flex-col justify-between gap-2 hover:from-brand-50 transition-colors"
+                    className="h-auto flex-1 w-full text-left rounded-xl border-brand-200/70 bg-gradient-to-br from-brand-50/75 to-mint-50/60 p-4 flex flex-col items-stretch justify-between gap-2 hover:from-brand-50 whitespace-normal font-normal"
                   >
                     {vocabFlipped ? (
                       <div className="space-y-1.5 text-xs">
-                        <p className="font-semibold text-slate-900">
+                        <p className="font-semibold text-foreground">
                           {SAMPLE_VOCABULARY[0].meaning}
                         </p>
                         <p className="text-mint-800 font-medium">
@@ -599,21 +596,21 @@ export function LandingPage() {
                     ) : (
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-xl font-extrabold text-slate-950">
+                          <p className="text-xl font-extrabold text-foreground">
                             {SAMPLE_VOCABULARY[0].word}
                           </p>
-                          <p className="font-mono text-[11px] text-slate-500">
+                          <p className="font-mono text-[11px] text-muted-foreground">
                             {SAMPLE_VOCABULARY[0].phonetic}
                           </p>
                         </div>
-                        <Volume2 className="h-4 w-4 text-brand-600 shrink-0 mt-1" />
+                        <Volume2 className="h-4 w-4 text-primary shrink-0 mt-1" />
                       </div>
                     )}
-                    <p className="text-[10px] font-mono text-slate-500 pt-1.5 border-t border-slate-200/70 truncate">
+                    <p className="text-[10px] font-mono text-muted-foreground pt-1.5 border-t border-border/70 truncate">
                       {SAMPLE_GRAMMAR_LESSONS[0].title}
                     </p>
-                  </button>
-                </div>
+                  </Button>
+                </Card>
               </div>
             </div>
           </div>
@@ -621,62 +618,58 @@ export function LandingPage() {
       </section>
 
       {/* 7. Commercial Pricing Tiers */}
-      <section id="pricing" className="py-24 bg-white border-b border-slate-200/70">
+      <section id="pricing" className="py-24 bg-background border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2.5">
-              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-brand-700">
+              <Badge variant="brand" className="font-mono uppercase tracking-wider">
                 Prepaid Study Passes
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-slate-950">
+              </Badge>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-foreground">
                 Transparent Plans With Local BDT &amp; Global USD Support
               </h2>
             </div>
 
-            <div className="inline-flex rounded-full p-1 bg-slate-100 self-start">
+            <div className="inline-flex rounded-full p-1 bg-muted self-start">
               {(['BDT', 'USD'] as const).map((cur) => (
-                <button
+                <Button
                   key={cur}
                   type="button"
+                  size="sm"
+                  variant={currency === cur ? 'dark' : 'ghost'}
                   onClick={() => dispatch(setCurrency(cur))}
-                  className={cn(
-                    'px-4 py-1.5 rounded-full text-xs font-mono font-semibold transition-all',
-                    currency === cur ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600'
-                  )}
+                  className="rounded-full font-mono text-xs px-4"
                 >
                   {cur === 'BDT' ? 'BDT (৳ Bangladesh)' : 'USD ($ Global)'}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
             {SAMPLE_SUBSCRIPTION_PLANS.map((plan) => (
-              <div
+              <Card
                 key={plan.id}
                 className={cn(
-                  'rounded-2xl p-7 flex flex-col justify-between transition-all relative',
+                  'flex flex-col justify-between relative transition-all',
                   plan.isPopular
-                    ? 'bg-white ring-2 ring-brand-600 shadow-[0_24px_54px_-16px_rgba(37,99,235,0.24)]'
-                    : 'bg-[#F8FAFC] ring-1 ring-slate-900/[0.06] hover:bg-white hover:shadow-card'
+                    ? 'border-primary ring-2 ring-primary/15 shadow-[0_24px_54px_-16px_rgba(37,99,235,0.22)]'
+                    : 'bg-muted/25 border-border/80 hover:bg-card hover:shadow-card'
                 )}
               >
                 {plan.isPopular && (
-                  <span className="absolute -top-3 left-7 rounded-full bg-brand-600 text-white px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider shadow-sm">
+                  <Badge className="absolute -top-3 left-6 rounded-full shadow-sm font-mono uppercase tracking-wider text-[10px]">
                     Most Popular
-                  </span>
+                  </Badge>
                 )}
 
-                <div className="space-y-4">
-                  <div className="space-y-1">
-                    <h3 className="text-base font-extrabold text-slate-950">{plan.name}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed min-h-[34px]">
-                      {plan.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-1">
-                    <span className="text-3xl font-extrabold font-mono text-slate-950 tracking-tight">
+                <CardHeader className="pb-4 space-y-2">
+                  <CardTitle className="text-base font-extrabold">{plan.name}</CardTitle>
+                  <CardDescription className="text-xs min-h-[34px]">
+                    {plan.description}
+                  </CardDescription>
+                  <div className="pt-2">
+                    <span className="text-3xl font-extrabold font-mono text-foreground tracking-tight">
                       {currency === 'BDT'
                         ? plan.priceBdt === 0
                           ? '৳0'
@@ -685,13 +678,16 @@ export function LandingPage() {
                           ? '$0'
                           : `$${plan.priceUsd}`}
                     </span>
-                    <span className="text-xs font-mono text-slate-500">
+                    <span className="text-xs font-mono text-muted-foreground">
                       {' '}
                       / {plan.billingCycleDays}d
                     </span>
                   </div>
+                </CardHeader>
 
-                  <ul className="space-y-2.5 text-xs text-slate-700 pt-4 border-t border-slate-200/70">
+                <CardContent className="flex-1 pt-0">
+                  <Separator className="mb-4" />
+                  <ul className="space-y-2.5 text-xs text-foreground/80">
                     {plan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
                         <Check className="h-3.5 w-3.5 text-mint-600 shrink-0 mt-0.5" />
@@ -699,119 +695,114 @@ export function LandingPage() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </CardContent>
 
-                <div className="pt-7">
-                  <Link to="/register">
-                    <Button
-                      variant={plan.isPopular ? 'primary' : 'outline'}
-                      className={cn('w-full rounded-full', !plan.isPopular && 'bg-white')}
-                    >
-                      {plan.priceUsd === 0 ? 'Start Free' : 'Choose Plan'}
-                    </Button>
-                  </Link>
-                </div>
-              </div>
+                <CardFooter>
+                  <Button
+                    asChild
+                    variant={plan.isPopular ? 'default' : 'outline'}
+                    className={cn('w-full rounded-full', !plan.isPopular && 'bg-background')}
+                  >
+                    <Link to="/register">{plan.priceUsd === 0 ? 'Start Free' : 'Choose Plan'}</Link>
+                  </Button>
+                </CardFooter>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 8. Verified Candidate Outcomes */}
-      <section className="py-24 bg-[#F8FAFC] border-b border-slate-200/70">
+      {/* 8. Candidate Outcomes */}
+      <section className="py-24 bg-muted/35 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl space-y-2">
-            <span className="text-xs font-mono font-semibold uppercase tracking-widest text-brand-700">
+            <Badge variant="mint" className="font-mono uppercase tracking-wider">
               Candidate Stories
-            </span>
-            <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-slate-950">
+            </Badge>
+            <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-foreground">
               Trusted Across Academic &amp; General Training Aspirants
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
             {TESTIMONIALS.map((item) => (
-              <figure
+              <Card
                 key={item.name}
-                className="rounded-2xl bg-white p-7 shadow-[0_2px_24px_-6px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] flex flex-col justify-between space-y-6"
+                className="shadow-card border-border/80 flex flex-col justify-between p-7 gap-6"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 font-mono text-[11px] font-bold text-brand-700">
+                    <Badge variant="brand" className="font-mono">
                       {item.score}
+                    </Badge>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      {item.breakdown}
                     </span>
-                    <span className="font-mono text-[11px] text-slate-500">{item.breakdown}</span>
                   </div>
-                  <blockquote className="font-serif italic text-[15.5px] text-slate-800 leading-relaxed">
+                  <blockquote className="font-serif italic text-[15.5px] text-foreground/90 leading-relaxed">
                     “{item.quote}”
                   </blockquote>
                 </div>
 
-                <figcaption className="flex items-center gap-3 pt-4 border-t border-slate-100">
-                  <div className="h-9 w-9 rounded-full bg-slate-950 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                    {item.initials}
-                  </div>
-                  <span className="text-xs font-bold text-slate-950">{item.name}</span>
-                </figcaption>
-              </figure>
+                <div className="flex items-center gap-3 pt-4 border-t border-border">
+                  <Avatar className="h-9 w-9">
+                    <AvatarFallback className="bg-slate-950 text-white font-mono text-xs font-bold">
+                      {item.initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="text-xs font-bold text-foreground">{item.name}</span>
+                </div>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 9. Two-Column Editorial FAQ + Deep Indigo Conversion Card */}
-      <section id="faq" className="py-24 bg-white">
+      {/* 9. Radix Accordion FAQ + High-Contrast Conversion Card */}
+      <section id="faq" className="py-24 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-4 space-y-3">
-              <span className="text-xs font-mono font-semibold uppercase tracking-widest text-brand-700">
+              <Badge variant="secondary" className="font-mono uppercase tracking-wider">
                 FAQ
-              </span>
-              <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-slate-950">
+              </Badge>
+              <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-foreground">
                 Common Questions
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 Launch public demo simulations freely or register an account to save mock history
                 and personalized weekly plans.
               </p>
             </div>
 
-            <div className="lg:col-span-8 divide-y divide-slate-200 border-y border-slate-200">
-              {FAQ_ITEMS.map((item, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div key={item.q}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full py-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-950 hover:text-brand-700 transition-colors"
-                    >
-                      <span>{item.q}</span>
-                      <ChevronDown
-                        className={cn(
-                          'h-4 w-4 text-slate-400 shrink-0 transition-transform',
-                          isOpen && 'rotate-180 text-brand-600'
-                        )}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="pb-5 text-sm text-slate-600 leading-relaxed max-w-2xl">
-                        {item.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            <div className="lg:col-span-8">
+              <Accordion
+                type="single"
+                collapsible
+                defaultValue="faq-0"
+                className="border-t border-border"
+              >
+                {FAQ_ITEMS.map((item, idx) => (
+                  <AccordionItem key={item.q} value={`faq-${idx}`}>
+                    <AccordionTrigger className="text-sm sm:text-base font-bold text-foreground hover:no-underline hover:text-primary py-5">
+                      {item.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground leading-relaxed max-w-2xl pb-5">
+                      {item.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </div>
           </div>
 
-          <div className="relative rounded-3xl bg-gradient-to-br from-[#070B14] via-brand-900 to-[#0B1324] text-white p-9 sm:p-14 overflow-hidden shadow-2xl">
+          <Card className="relative rounded-3xl bg-gradient-to-br from-[#070B14] via-brand-900 to-[#0B1324] text-white border-0 p-9 sm:p-14 overflow-hidden shadow-2xl">
             <div aria-hidden="true" className="absolute inset-0 bg-editorial-grid-dark opacity-70" />
             <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-3 max-w-xl">
-                <span className="font-mono text-xs uppercase tracking-widest text-mint-300 font-semibold">
+                <Badge className="bg-mint-500/15 text-mint-300 border-mint-500/30 font-mono uppercase tracking-widest">
                   Begin Free Today
-                </span>
+                </Badge>
                 <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
                   Ready to Know Your Real IELTS Band?
                 </h2>
@@ -821,23 +812,20 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 shrink-0">
-                <Link to="/register">
-                  <Button size="lg" variant="mint" className="rounded-full px-7 h-12 font-semibold">
-                    Create Free Account
-                  </Button>
-                </Link>
-                <Link to="/demo/reading">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="rounded-full px-6 h-12 bg-white/10 text-white border-white/20 hover:bg-white/20"
-                  >
-                    Try Reading Demo
-                  </Button>
-                </Link>
+                <Button asChild size="lg" variant="mint" className="rounded-full px-7 h-12 font-semibold">
+                  <Link to="/register">Create Free Account</Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="rounded-full px-6 h-12 bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white"
+                >
+                  <Link to="/demo/reading">Try Reading Demo</Link>
+                </Button>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </section>
     </div>
