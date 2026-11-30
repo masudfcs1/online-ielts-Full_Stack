@@ -67,4 +67,3 @@ export const queryPlatformAnalytics = async (): Promise<PlatformAnalyticsRow> =>
     revenueBdt30d: Number(row?.revenueBdt30d ?? 0),
   };
 };
-
