@@ -283,7 +283,7 @@ export function DemoWritingPage() {
                     Band {SAMPLE_WRITING_EVALUATION.overallEstimatedBand}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {SAMPLE_WRITING_EVALUATION.criteria.map((c) => (
                     <div key={c.criterion} className="rounded-lg border border-slate-200 p-3">
                       <div className="flex justify-between text-xs font-semibold">

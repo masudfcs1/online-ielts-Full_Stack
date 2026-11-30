@@ -62,21 +62,21 @@ export function HeroExamWorkbench() {
         <Tabs defaultValue="reading" className="w-full">
           {/* Sub-Toolbar Tabs */}
           <div className="px-4 sm:px-6 py-2.5 bg-muted/50 border-b border-border/80 flex flex-wrap items-center justify-between gap-3">
-            <TabsList className="h-auto flex-wrap bg-muted p-1">
-              <TabsTrigger value="reading" className="text-xs font-semibold">
-                <BookOpen className="h-3.5 w-3.5 text-primary" />
+            <TabsList className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto h-auto bg-muted p-1">
+              <TabsTrigger value="reading" className="text-[11px] sm:text-xs font-semibold py-2 sm:py-1 whitespace-normal sm:whitespace-nowrap">
+                <BookOpen className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Split-Screen Reading</span>
               </TabsTrigger>
-              <TabsTrigger value="writing" className="text-xs font-semibold">
-                <PenTool className="h-3.5 w-3.5 text-primary" />
+              <TabsTrigger value="writing" className="text-[11px] sm:text-xs font-semibold py-2 sm:py-1 whitespace-normal sm:whitespace-nowrap">
+                <PenTool className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>AI Writing Grader</span>
               </TabsTrigger>
-              <TabsTrigger value="speaking" className="text-xs font-semibold">
-                <Mic className="h-3.5 w-3.5 text-primary" />
+              <TabsTrigger value="speaking" className="text-[11px] sm:text-xs font-semibold py-2 sm:py-1 whitespace-normal sm:whitespace-nowrap">
+                <Mic className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Speaking Studio</span>
               </TabsTrigger>
-              <TabsTrigger value="analytics" className="text-xs font-semibold">
-                <BarChart3 className="h-3.5 w-3.5 text-primary" />
+              <TabsTrigger value="analytics" className="text-[11px] sm:text-xs font-semibold py-2 sm:py-1 whitespace-normal sm:whitespace-nowrap">
+                <BarChart3 className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Band Telemetry</span>
               </TabsTrigger>
             </TabsList>
@@ -92,7 +92,7 @@ export function HeroExamWorkbench() {
             <TabsContent value="reading" className="m-0">
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
                 {/* Left Pane: Passage */}
-                <div className="lg:col-span-6 p-6 sm:p-8 bg-muted/20 space-y-4 text-left">
+                <div className="lg:col-span-6 p-4 sm:p-6 lg:p-8 bg-muted/20 space-y-4 text-left">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
                       Passage 1 · Paragraphs A–B
@@ -102,7 +102,7 @@ export function HeroExamWorkbench() {
                     </Badge>
                   </div>
 
-                  <h3 className="font-serif text-xl font-bold text-foreground">
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-foreground">
                     Can Vertical Forests Outperform Reflective Roofs?
                   </h3>
 
@@ -127,17 +127,19 @@ export function HeroExamWorkbench() {
                   </div>
 
                   <div className="pt-1">
-                    <Badge variant="mint" className="py-1 px-3 rounded-lg font-normal">
-                      <strong className="font-semibold mr-1">Glossary:</strong>
-                      evapotranspiration · মাটি ও পাতার বাষ্পীভবন
+                    <Badge variant="mint" className="py-1.5 px-3 rounded-lg font-normal whitespace-normal text-left leading-relaxed">
+                      <span>
+                        <strong className="font-semibold mr-1">Glossary:</strong>
+                        evapotranspiration · মাটি ও পাতার বাষ্পীভবন
+                      </span>
                     </Badge>
                   </div>
                 </div>
 
                 {/* Right Pane: Interactive Question + Navigator */}
-                <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6 text-left">
+                <div className="lg:col-span-6 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-6 text-left">
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
                         True / False / Not Given · Live Check
                       </span>
@@ -157,7 +159,7 @@ export function HeroExamWorkbench() {
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap gap-2 pl-8">
+                      <div className="flex flex-wrap gap-2 pl-0 sm:pl-8">
                         {(['TRUE', 'FALSE', 'NOT GIVEN'] as const).map((choice) => {
                           const picked = selectedTfng === choice;
                           return (
@@ -180,7 +182,7 @@ export function HeroExamWorkbench() {
                       {selectedTfng && (
                         <div
                           className={cn(
-                            'ml-8 rounded-lg p-3 text-xs flex items-start gap-2 border',
+                            'ml-0 sm:ml-8 rounded-lg p-3 text-xs flex items-start gap-2 border',
                             selectedTfng === 'FALSE'
                               ? 'bg-mint-50 border-mint-200 text-mint-900'
                               : 'bg-destructive/10 border-destructive/20 text-destructive'
@@ -205,7 +207,7 @@ export function HeroExamWorkbench() {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-1.5">
                       {[1, 2, 3, 4, 5].map((num) => (
                         <span
@@ -233,8 +235,8 @@ export function HeroExamWorkbench() {
 
             <TabsContent value="writing" className="m-0">
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border text-left">
-                <div className="lg:col-span-7 p-6 sm:p-8 space-y-4">
-                  <div className="flex items-center justify-between">
+                <div className="lg:col-span-7 p-4 sm:p-6 lg:p-8 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
                       Inline Candidate Draft vs AI Upgrade
                     </span>
@@ -263,8 +265,8 @@ export function HeroExamWorkbench() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-5">
-                  <div className="flex items-center justify-between">
+                <div className="lg:col-span-5 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">Overall Estimate</p>
                       <p className="font-mono text-3xl font-extrabold text-foreground">Band 7.5</p>
@@ -298,7 +300,7 @@ export function HeroExamWorkbench() {
 
             <TabsContent value="speaking" className="m-0">
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border text-left">
-                <div className="lg:col-span-6 p-6 sm:p-8 bg-amber-50/40 space-y-4">
+                <div className="lg:col-span-6 p-4 sm:p-6 lg:p-8 bg-amber-50/40 space-y-4">
                   <Badge variant="amber" className="font-mono">
                     Speaking Part 2 · Cue Card Prompt
                   </Badge>
@@ -313,9 +315,9 @@ export function HeroExamWorkbench() {
                   </ul>
                 </div>
 
-                <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-4">
+                <div className="lg:col-span-6 p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4">
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-foreground">Recorded Response · 01:48</span>
                       <Badge variant="brand" className="font-mono">
                         Band 7.5 Est.

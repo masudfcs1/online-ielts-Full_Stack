@@ -225,7 +225,7 @@ export function LearningLibraryPage() {
             Watch strategy lessons and study bilingual English + বাংলা notes across every IELTS module.
           </p>
         </div>
-        <div className="w-40">
+        <div className="w-full sm:w-44">
           <NativeSelect
             value={moduleFilter}
             onChange={(e) => setModuleFilter(e.target.value)}
@@ -624,7 +624,7 @@ export function AiTutorPage() {
             Ask grammar, vocabulary, or Reading/Writing strategy questions in English or বাংলা.
           </p>
         </div>
-        <div className="w-40">
+        <div className="w-full sm:w-44">
           <NativeSelect
             value={language}
             onChange={(e) => setLanguage(e.target.value as 'en' | 'bn' | 'bilingual')}
@@ -694,7 +694,7 @@ export function AiTutorPage() {
               e.preventDefault();
               void handleSend();
             }}
-            className="flex gap-2"
+            className="flex flex-col sm:flex-row gap-2"
           >
             <Input
               value={input}
@@ -702,7 +702,7 @@ export function AiTutorPage() {
               placeholder="Ask your IELTS tutor..."
               className="flex-1 h-10 text-sm"
             />
-            <Button type="submit" isLoading={sending} leftIcon={<Send className="h-4 w-4" />}>
+            <Button type="submit" isLoading={sending} leftIcon={<Send className="h-4 w-4" />} className="w-full sm:w-auto">
               Send
             </Button>
           </form>
@@ -792,7 +792,7 @@ export function TypingPracticePage() {
         error={error}
       />
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card><CardContent className="p-4"><p className="text-xs text-slate-500">Speed</p><p className="text-2xl font-extrabold font-mono text-brand-700">{wpm} WPM</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-xs text-slate-500">Accuracy</p><p className="text-2xl font-extrabold font-mono text-mint-700">{accuracy}%</p></CardContent></Card>
         <Card><CardContent className="p-4"><p className="text-xs text-slate-500">Elapsed</p><p className="text-2xl font-extrabold font-mono text-slate-900">{elapsedSec}s</p></CardContent></Card>

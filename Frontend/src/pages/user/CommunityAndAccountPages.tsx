@@ -66,7 +66,7 @@ export function LeaderboardPage() {
       <Card>
         <CardContent className="p-0 divide-y divide-slate-100">
           {rows.map((entry) => (
-            <div key={entry.userId} className="px-5 py-4 flex items-center justify-between gap-4">
+            <div key={entry.userId} className="px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
               <div className="flex items-center gap-3">
                 <span className="h-8 w-8 rounded-full bg-slate-900 text-white font-mono text-xs font-bold flex items-center justify-center">
                   #{entry.rank}
@@ -192,8 +192,8 @@ export function SubscriptionPage() {
             Compare plans, select bKash/Nagad/Card/Paddle provider, and view verified payment history.
           </p>
         </div>
-        <div className="flex gap-2">
-          <div className="w-44">
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          <div className="w-full sm:w-44">
             <NativeSelect
               value={provider}
               onChange={(e) => setProvider(e.target.value as typeof provider)}

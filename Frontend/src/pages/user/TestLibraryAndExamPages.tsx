@@ -127,7 +127,7 @@ export function TestLibraryPage({
       {/* Filter Bar */}
       <Card>
         <CardContent className="p-4 flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-[200px] w-full sm:w-auto">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               type="search"
@@ -137,7 +137,7 @@ export function TestLibraryPage({
               className="pl-9"
             />
           </div>
-          <div className="w-48">
+          <div className="w-full sm:w-48">
             <NativeSelect
               value={track}
               onChange={(e) => setTrack(e.target.value as IeltsTrack | '')}
@@ -150,7 +150,7 @@ export function TestLibraryPage({
             </NativeSelect>
           </div>
           {!defaultSkill && (
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <NativeSelect
                 value={skill}
                 onChange={(e) => setSkill(e.target.value as IeltsSkill | '')}
@@ -166,7 +166,7 @@ export function TestLibraryPage({
               </NativeSelect>
             </div>
           )}
-          <div className="w-36">
+          <div className="w-full sm:w-36">
             <NativeSelect
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as DifficultyLevel | '')}
@@ -180,7 +180,7 @@ export function TestLibraryPage({
               <NativeSelectOption value="BAND_8_PLUS">Band 8.0+</NativeSelectOption>
             </NativeSelect>
           </div>
-          <div className="w-36">
+          <div className="w-full sm:w-36">
             <NativeSelect
               value={availability}
               onChange={(e) => setAvailability(e.target.value as 'ALL' | 'FREE' | 'PREMIUM')}

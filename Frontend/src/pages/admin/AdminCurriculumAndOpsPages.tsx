@@ -348,22 +348,24 @@ export function AdminOperationsHubPage({
         key: 'status',
         header: 'Status',
         render: (t) => (
-          <NativeSelect
-            value={t.status}
-            aria-label={`Update status for ${t.subject}`}
-            onChange={(e) =>
-              void updateTicket({ id: t.id, status: e.target.value as SupportTicket['status'] })
-                .unwrap()
-                .then(() => toast.success('Ticket updated'))
-                .catch((err) => toast.error('Update failed', normalizeApiError(err).message))
-            }
-            className="h-8 w-auto min-w-[120px] text-xs"
-          >
-            <NativeSelectOption value="OPEN">OPEN</NativeSelectOption>
-            <NativeSelectOption value="IN_PROGRESS">IN_PROGRESS</NativeSelectOption>
-            <NativeSelectOption value="RESOLVED">RESOLVED</NativeSelectOption>
-            <NativeSelectOption value="CLOSED">CLOSED</NativeSelectOption>
-          </NativeSelect>
+          <div className="w-32">
+            <NativeSelect
+              value={t.status}
+              aria-label={`Update status for ${t.subject}`}
+              onChange={(e) =>
+                void updateTicket({ id: t.id, status: e.target.value as SupportTicket['status'] })
+                  .unwrap()
+                  .then(() => toast.success('Ticket updated'))
+                  .catch((err) => toast.error('Update failed', normalizeApiError(err).message))
+              }
+              className="h-8 text-xs"
+            >
+              <NativeSelectOption value="OPEN">OPEN</NativeSelectOption>
+              <NativeSelectOption value="IN_PROGRESS">IN_PROGRESS</NativeSelectOption>
+              <NativeSelectOption value="RESOLVED">RESOLVED</NativeSelectOption>
+              <NativeSelectOption value="CLOSED">CLOSED</NativeSelectOption>
+            </NativeSelect>
+          </div>
         ),
       },
     ];

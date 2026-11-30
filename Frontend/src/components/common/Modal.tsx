@@ -39,13 +39,13 @@ export function Modal({
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
       <DialogContent className={cn('p-0 gap-0 overflow-hidden', modalSizes[size])}>
-        <DialogHeader className="px-6 py-4 border-b border-border/70 text-left">
+        <DialogHeader className="px-4 sm:px-6 py-4 border-b border-border/70 text-left pr-10">
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <div className="p-6 overflow-y-auto exam-scroll max-h-[65vh]">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto exam-scroll max-h-[68vh]">{children}</div>
         {footer && (
-          <DialogFooter className="px-6 py-3.5 bg-muted/40 border-t border-border/70 gap-2">
+          <DialogFooter className="px-4 sm:px-6 py-3.5 bg-muted/40 border-t border-border/70 gap-2">
             {footer}
           </DialogFooter>
         )}

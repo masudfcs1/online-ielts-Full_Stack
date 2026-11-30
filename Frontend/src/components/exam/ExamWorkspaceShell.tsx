@@ -60,6 +60,7 @@ export function ExamWorkspaceShell({
   const isUntimed = mode === 'PRACTICE' && test.durationMinutes === 0;
 
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
+  const [mobilePane, setMobilePane] = useState<'ALL' | 'PASSAGE' | 'QUESTIONS'>('ALL');
   const [answers, setAnswers] = useState<Record<string, TestAttemptAnswer>>(initialAnswers);
   const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>('md');
   const [notesOpen, setNotesOpen] = useState(false);
@@ -281,10 +282,44 @@ export function ExamWorkspaceShell({
         </div>
       )}
 
+      {/* Mobile/Tablet Pane Switcher */}
+      <div className="lg:hidden inline-flex items-center rounded-lg border border-border bg-muted/60 p-1 self-start">
+        {(
+          [
+            { key: 'ALL', label: 'Split Stack' },
+            {
+              key: 'PASSAGE',
+              label: activeSection.skill === 'LISTENING' ? 'Audio & Resources' : 'Passage',
+            },
+            { key: 'QUESTIONS', label: `Questions (${allQuestions.length})` },
+          ] as const
+        ).map((tab) => (
+          <Button
+            key={tab.key}
+            type="button"
+            size="sm"
+            variant={mobilePane === tab.key ? 'secondary' : 'ghost'}
+            onClick={() => setMobilePane(tab.key)}
+            className={cn(
+              'h-7 px-2.5 text-xs',
+              mobilePane === tab.key ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+            )}
+          >
+            {tab.label}
+          </Button>
+        ))}
+      </div>
+
       {/* Split Screen Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left Pane: Passage or Audio + Transcript */}
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white shadow-soft overflow-hidden flex flex-col lg:max-h-[72vh]">
+        <div
+          className={cn(
+            'lg:col-span-6 min-w-0 rounded-xl border border-slate-200 bg-white shadow-soft overflow-hidden flex-col lg:max-h-[72vh]',
+            mobilePane === 'QUESTIONS' ? 'hidden lg:flex' : 'flex',
+            mobilePane === 'ALL' ? 'max-h-[52vh] lg:max-h-[72vh]' : ''
+          )}
+        >
           <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-brand-600" />
@@ -315,7 +350,7 @@ export function ExamWorkspaceShell({
             )}
           </div>
 
-          <div className="p-5 overflow-y-auto exam-scroll space-y-4">
+          <div className="p-4 sm:p-5 overflow-y-auto exam-scroll space-y-4">
             {activeSection.instructions && (
               <div className="rounded-lg bg-brand-50/70 border border-brand-100 px-3.5 py-2.5 text-xs text-brand-900">
                 {activeSection.instructions}
@@ -494,7 +529,12 @@ export function ExamWorkspaceShell({
         </div>
 
         {/* Right Pane: Questions */}
-        <div className="lg:col-span-6 space-y-4 lg:max-h-[72vh] lg:overflow-y-auto exam-scroll pr-0.5">
+        <div
+          className={cn(
+            'lg:col-span-6 min-w-0 space-y-4 lg:max-h-[72vh] lg:overflow-y-auto exam-scroll pr-0.5',
+            mobilePane === 'PASSAGE' ? 'hidden lg:block' : 'block'
+          )}
+        >
           {activeSection.questionGroups.map((group) => (
             <QuestionGroupRenderer
               key={group.id}

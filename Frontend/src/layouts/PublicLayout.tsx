@@ -27,7 +27,7 @@ export function PublicLayout() {
           </Link>
 
           <nav
-            className="hidden md:flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/75 px-2 py-1"
+            className="hidden lg:flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/75 px-2 py-1"
             aria-label="Main navigation"
           >
             {navLinks.map((item) =>
@@ -57,7 +57,7 @@ export function PublicLayout() {
             )}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden lg:flex items-center gap-2.5">
             {user ? (
               <Link to={getHomeRouteForRole(user.role)}>
                 <Button variant="primary" className="rounded-xl px-4" rightIcon={<ArrowRight className="h-4 w-4" />}>
@@ -86,14 +86,14 @@ export function PublicLayout() {
             variant="ghost"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="md:hidden text-muted-foreground"
+            className="lg:hidden text-muted-foreground"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
             {navLinks.map((item) => (
               <a
                 key={item.label}
@@ -131,7 +131,7 @@ export function PublicLayout() {
       </main>
 
       <footer className="bg-[#0B1324] text-slate-300 border-t border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <BrandLogo dark showSubtext />
             <p className="text-xs text-slate-400 leading-relaxed">

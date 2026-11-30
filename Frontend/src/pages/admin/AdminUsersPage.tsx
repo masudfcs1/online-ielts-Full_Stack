@@ -222,46 +222,50 @@ export function AdminUsersPage({
                   <Edit2 className="h-3.5 w-3.5" />
                 </Button>
 
-                <NativeSelect
-                  value={u.status}
-                  aria-label={`Change status for ${u.email}`}
-                  onChange={(e) => {
-                    void updateStatus({
-                      userId: u.id,
-                      status: e.target.value as Exclude<UserStatus, 'DELETED'>,
-                    })
-                      .unwrap()
-                      .then(() => toast.success('Status updated'))
-                      .catch((err) => toast.error('Status update failed', normalizeApiError(err).message));
-                  }}
-                  className="h-8 w-auto min-w-[104px] text-xs"
-                >
-                  <NativeSelectOption value="ACTIVE">ACTIVE</NativeSelectOption>
-                  <NativeSelectOption value="INACTIVE">INACTIVE</NativeSelectOption>
-                  <NativeSelectOption value="SUSPENDED">SUSPENDED</NativeSelectOption>
-                  <NativeSelectOption value="PENDING">PENDING</NativeSelectOption>
-                </NativeSelect>
+                <div className="w-28 shrink-0">
+                  <NativeSelect
+                    value={u.status}
+                    aria-label={`Change status for ${u.email}`}
+                    onChange={(e) => {
+                      void updateStatus({
+                        userId: u.id,
+                        status: e.target.value as Exclude<UserStatus, 'DELETED'>,
+                      })
+                        .unwrap()
+                        .then(() => toast.success('Status updated'))
+                        .catch((err) => toast.error('Status update failed', normalizeApiError(err).message));
+                    }}
+                    className="h-8 text-xs"
+                  >
+                    <NativeSelectOption value="ACTIVE">ACTIVE</NativeSelectOption>
+                    <NativeSelectOption value="INACTIVE">INACTIVE</NativeSelectOption>
+                    <NativeSelectOption value="SUSPENDED">SUSPENDED</NativeSelectOption>
+                    <NativeSelectOption value="PENDING">PENDING</NativeSelectOption>
+                  </NativeSelect>
+                </div>
               </>
             )}
 
             {manageable && actor && canChangeUserRoles(actor.role) && (
-              <NativeSelect
-                value={u.role}
-                aria-label={`Change role for ${u.email}`}
-                onChange={(e) => {
-                  void updateRole({ userId: u.id, role: e.target.value as UserRole })
-                    .unwrap()
-                    .then(() => toast.success('Role updated'))
-                    .catch((err) => toast.error('Role change failed', normalizeApiError(err).message));
-                }}
-                className="h-8 w-auto min-w-[110px] border-primary/30 bg-primary/5 text-xs"
-              >
-                {(rolesData?.data || []).map((r) => (
-                  <NativeSelectOption key={r.name} value={r.name} disabled={r.name === 'SUPER_ADMIN'}>
-                    {r.name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <div className="w-32 shrink-0">
+                <NativeSelect
+                  value={u.role}
+                  aria-label={`Change role for ${u.email}`}
+                  onChange={(e) => {
+                    void updateRole({ userId: u.id, role: e.target.value as UserRole })
+                      .unwrap()
+                      .then(() => toast.success('Role updated'))
+                      .catch((err) => toast.error('Role change failed', normalizeApiError(err).message));
+                  }}
+                  className="h-8 border-primary/30 bg-primary/5 text-xs"
+                >
+                  {(rolesData?.data || []).map((r) => (
+                    <NativeSelectOption key={r.name} value={r.name} disabled={r.name === 'SUPER_ADMIN'}>
+                      {r.name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </div>
             )}
 
             {manageable && actor && canDeleteUsers(actor.role) && (
@@ -322,9 +326,9 @@ export function AdminUsersPage({
         meta={data?.meta}
         onPageChange={setPage}
         filters={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             {!fixedRoleFilter && (
-              <div className="w-40">
+              <div className="w-full sm:w-40">
                 <NativeSelect
                   value={roleFilter}
                   onChange={(e) => {
@@ -343,7 +347,7 @@ export function AdminUsersPage({
                 </NativeSelect>
               </div>
             )}
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <NativeSelect
                 value={statusFilter}
                 onChange={(e) => {

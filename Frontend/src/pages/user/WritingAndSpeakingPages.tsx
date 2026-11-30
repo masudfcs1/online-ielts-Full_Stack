@@ -302,7 +302,7 @@ export function AiRewriterPage() {
       <Card>
         <CardContent className="p-5 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="w-48">
+            <div className="w-full sm:w-48">
               <NativeSelect
                 value={taskType}
                 onChange={(e) => setTaskType(e.target.value as 'TASK_1' | 'TASK_2')}
@@ -313,7 +313,7 @@ export function AiRewriterPage() {
                 <NativeSelectOption value="TASK_1">Task 1 Report / Letter</NativeSelectOption>
               </NativeSelect>
             </div>
-            <div className="w-44">
+            <div className="w-full sm:w-44">
               <NativeSelect
                 value={targetBand}
                 onChange={(e) => setTargetBand(Number(e.target.value))}

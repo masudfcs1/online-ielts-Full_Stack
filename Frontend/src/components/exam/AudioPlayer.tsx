@@ -199,7 +199,7 @@ export function AudioPlayer({
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           type="button"
           size="icon"
@@ -224,7 +224,7 @@ export function AudioPlayer({
           </Button>
         )}
 
-        <div className="flex-1 space-y-1.5">
+        <div className="flex-1 min-w-[160px] space-y-1.5">
           <Slider
             min={0}
             max={Math.max(1, Math.round(duration))}
@@ -237,7 +237,7 @@ export function AudioPlayer({
           />
           <div className="flex justify-between text-[11px] font-mono text-slate-400">
             <span>{formatDurationClock(currentTime)}</span>
-            <span>
+            <span className="truncate max-w-[140px] sm:max-w-none">
               {activeLineIndex >= 0 && transcript[activeLineIndex]
                 ? `Speaking: ${transcript[activeLineIndex].speaker}`
                 : formatDurationClock(duration)}
@@ -245,7 +245,7 @@ export function AudioPlayer({
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end pt-1 sm:pt-0 border-t border-slate-800/70 sm:border-t-0">
           <Button
             type="button"
             size="icon"

@@ -348,12 +348,12 @@ function QuestionRow({
         </div>
       </div>
 
-      <div className="pl-8">{renderInput()}</div>
+      <div className="pl-0 sm:pl-8">{renderInput()}</div>
 
       {(showAnswers || result) && (
-        <div className="ml-8 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
+        <div className="ml-0 sm:ml-8 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {result ? (
                 result.isCorrect ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-mint-700">

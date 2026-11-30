@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,8 +10,9 @@ import uiReducer from '@/app/store/uiSlice';
 import { baseApi } from '@/services/api/baseApi';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { AudioPlayer } from '@/components/exam/AudioPlayer';
+import { ExamWorkspaceShell } from '@/components/exam/ExamWorkspaceShell';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
-import { useState } from 'react';
+import { DEMO_READING_TEST } from '@/fixtures/publicDemoData';
 
 function createStore() {
   return configureStore({
@@ -50,9 +52,26 @@ describe('shadcn/ui interactive components & controls', () => {
     await user.click(screen.getByRole('button', { name: 'TRUE' }));
     expect(screen.getByText(/Re-check Paragraph A\./i)).toBeInTheDocument();
 
-    // ModuleExplorer Radix Tabs
-    await user.click(screen.getByRole('tab', { name: /02.*IELTS Listening/i }));
-    expect(screen.getByText(/Audio Player & Synchronized Transcripts/i)).toBeInTheDocument();
+    // ModuleExplorer Radix Tabs: ensure inactive panels use data-[state=inactive]:hidden class
+    const listeningTab = screen.getByRole('tab', { name: /IELTS Listening/i });
+    await user.click(listeningTab);
+    expect(listeningTab).toHaveAttribute('data-state', 'active');
+    const activePanel = screen
+      .getByText(/Audio Player & Synchronized Transcripts/i)
+      .closest('[role="tabpanel"]');
+    expect(activePanel).toHaveAttribute('data-state', 'active');
+    expect(activePanel).toHaveClass('data-[state=inactive]:hidden');
+
+    const readingTab = screen.getByRole('tab', { name: /IELTS Reading/i });
+    expect(readingTab).toHaveAttribute('data-state', 'inactive');
+    const inactiveReadingPanel = document.getElementById(
+      readingTab.getAttribute('aria-controls') || ''
+    );
+    expect(inactiveReadingPanel).toHaveAttribute('data-state', 'inactive');
+    expect(inactiveReadingPanel).toHaveAttribute('hidden');
+
+    // Band Target Slider accessibility
+    expect(screen.getByRole('slider', { name: 'Target Band Score' })).toBeInTheDocument();
 
     // Flashcard flip & Radix Accordion interaction
     await user.click(screen.getByRole('button', { name: /Flip Card/i }));
@@ -129,5 +148,26 @@ describe('shadcn/ui interactive components & controls', () => {
 
     await user.click(screen.getByRole('button', { name: /Test Title/i }));
     expect(onSort).toHaveBeenCalledWith('title');
+  });
+
+  it('supports ExamWorkspaceShell mobile pane switcher between Passage and Questions', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ExamWorkspaceShell
+        test={DEMO_READING_TEST}
+        mode="PRACTICE"
+        onSubmit={vi.fn()}
+      />
+    );
+
+    const questionsBtn = screen.getByRole('button', { name: /Questions \(8\)/i });
+    await user.click(questionsBtn);
+    const passageHeading = screen.getByText(/Designing Cool Cities/i);
+    const passageContainer = passageHeading.closest('.lg\\:col-span-6');
+    expect(passageContainer).toHaveClass('hidden', 'lg:flex');
+
+    await user.click(screen.getByRole('button', { name: 'Split Stack' }));
+    expect(passageContainer).not.toHaveClass('hidden');
   });
 });

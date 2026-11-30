@@ -61,7 +61,7 @@ export function AdminDashboardPage() {
             Monitor platform users, test completions, content pipeline, and AI evaluation telemetry.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link to="/admin/questions">
             <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />}>
               Open Question Builder
@@ -322,7 +322,7 @@ export function AdminContentManagementPage({
           selectedKeys={selectedIds}
           onSelectionChange={setSelectedIds}
           filters={
-            <div className="w-36">
+            <div className="w-full sm:w-36">
               <NativeSelect
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as PublishStatus | '')}
