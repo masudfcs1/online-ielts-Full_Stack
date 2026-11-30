@@ -21,61 +21,61 @@ const MODULES = [
     id: 'reading',
     num: '01',
     title: 'IELTS Reading',
-    tagline: 'Split-screen passages, 15 formats & instant Bengali glossary',
+    tagline: 'Split passages, highlights & বাংলা lookup',
     to: '/demo/reading',
     icon: BookOpen,
-    previewTitle: 'Academic & General Training Passages',
+    previewTitle: 'Academic & General Passages',
     highlights: [
-      'Highlight text in yellow, mint, or rose cleanly during passage analysis',
-      'Inline vocabulary definitions in English & বাংলা during Practice Mode',
-      'Click paragraph jump pills on results review to verify exact evidence lines',
+      'Yellow, mint & rose passage highlighting',
+      'Instant EN + বাংলা inline glossary',
+      '1-click jump from answers to evidence paragraphs',
     ],
-    metaLabel: '15 Question Formats · CBT Split View',
+    metaLabel: '15 Formats · CBT Split View',
   },
   {
     id: 'listening',
     num: '02',
     title: 'IELTS Listening',
-    tagline: 'Sections 1–4 with accent profiles, maps & distractor traps',
+    tagline: 'Sections 1–4, accents & synced scripts',
     to: '/demo/listening',
     icon: Headphones,
     previewTitle: 'Audio Player & Synchronized Transcripts',
     highlights: [
-      'Form Completion, Note Completion, Map Labelling & Multiple Selection',
-      'Replay & speed controls in Practice Mode vs strict single-play in Exam Mode',
-      'Speaker-labeled study transcripts unlock immediately after submission',
+      'Form, Map, Note & Multiple Selection tasks',
+      'Speed control in Practice; 1-play rule in Exam',
+      'Speaker-labeled scripts unlocked after submit',
     ],
-    metaLabel: 'Sections 1–4 · Distractor Training',
+    metaLabel: 'Sections 1–4 · Distractor Drills',
   },
   {
     id: 'writing',
     num: '03',
     title: 'IELTS Writing',
-    tagline: 'Rich-text studio, 4-criterion rubric & Band 8.5 essay rewriter',
+    tagline: 'Task 1–2 editor, rubric & Band 8.5 rewriter',
     to: '/demo/writing',
     icon: PenTool,
-    previewTitle: 'Task 1 Charts/Letters & Task 2 Essay Studio',
+    previewTitle: 'Task 1 & Task 2 Essay Studio',
     highlights: [
-      'Live word counter, optional countdown timer & PostgreSQL draft autosave',
-      'Annotated Band 8.0–8.5 Model Answers built right inside the prompt drawer',
-      'Line-by-line grammar corrections and vocabulary upgrade diffs',
+      'Live word count, timer & auto-saved drafts',
+      'Built-in Band 8.5 annotated model answers',
+      'Inline grammar fixes & lexical upgrades',
     ],
-    metaLabel: 'Academic & GT Task 1 + Task 2',
+    metaLabel: 'Task 1 & Task 2 · 4 Criteria',
   },
   {
     id: 'speaking',
     num: '04',
     title: 'IELTS Speaking',
-    tagline: 'Parts 1–3 cue cards, live mic waveform & AI examiner follow-ups',
+    tagline: 'Parts 1–3 cue cards, waveform & AI examiner',
     to: '/demo/speaking',
     icon: Mic,
-    previewTitle: 'Interactive Cue Card & Examiner Flow',
+    previewTitle: 'Speaking Cue Card & Studio',
     highlights: [
-      '60-second preparation timer & 2-minute Cue Card recording capture',
-      'Expandable Band 8.5 sample spoken responses with topic vocabulary',
-      'Interactive Part 3 two-way follow-up prompts with AI Examiner mode',
+      '60s prep clock & live mic waveform capture',
+      'Band 8.5 spoken sample responses included',
+      'Interactive Part 3 AI examiner follow-ups',
     ],
-    metaLabel: 'Parts 1, 2 & 3 · Audio Waveform',
+    metaLabel: 'Parts 1–3 · Voice Studio',
   },
 ] as const;
 
@@ -238,7 +238,7 @@ export function ModuleExplorer() {
                 <Separator />
 
                 <CardFooter className="py-4 px-5 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-                  <span>Open any public sample directly:</span>
+                  <span>Quick demo links:</span>
                   <div className="flex flex-wrap gap-3 font-semibold">
                     {MODULES.map((m) => (
                       <Link

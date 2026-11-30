@@ -31,21 +31,25 @@ export function HeroExamWorkbench() {
     <div className="relative max-w-5xl mx-auto">
       <div
         aria-hidden="true"
-        className="absolute -inset-x-6 -top-6 -bottom-8 rounded-[32px] bg-gradient-to-b from-primary/10 via-mint-500/5 to-transparent blur-2xl pointer-events-none"
+        className="absolute -inset-x-6 -top-6 -bottom-10 rounded-[36px] bg-gradient-to-b from-primary/15 via-mint-500/10 to-transparent blur-2xl pointer-events-none"
       />
 
-      <Card className="relative overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_32px_90px_-24px_rgba(15,23,42,0.2)]">
-        {/* Top Browser / Application Bar */}
+      <Card className="relative overflow-hidden rounded-2xl border border-border/90 ring-1 ring-slate-950/5 bg-card shadow-[0_38px_100px_-24px_rgba(15,23,42,0.24)]">
+        {/* Top Application Window Chrome */}
         <div className="px-4 sm:px-6 py-3 bg-[#090F1E] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="inline-flex gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-300/85" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
             </span>
             <Separator orientation="vertical" className="hidden sm:inline-block h-3.5 bg-white/15" />
             <span className="text-[11px] font-mono text-slate-300 tracking-wide">
-              LexisBand CBT · Academic Simulation #01
+              LexisBand CBT · Academic Mock #01
+            </span>
+            <span className="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Auto-save active
             </span>
           </div>
 
@@ -109,12 +113,11 @@ export function HeroExamWorkbench() {
                   <div className="space-y-3 font-serif text-[14.5px] leading-relaxed text-foreground/85">
                     <p>
                       <span className="font-sans font-bold text-xs text-primary mr-2">A</span>
-                      Across megacities in South Asia, urban planners once treated high-albedo white
-                      roofs as a universal fix, yet field measurements show they{' '}
+                      High-albedo white roofs{' '}
                       <mark className="rounded px-1 bg-amber-200/85 text-foreground">
-                        lose up to thirty percent of their cooling efficiency within two monsoon seasons
+                        lose 30% cooling efficiency within two monsoon seasons
                       </mark>{' '}
-                      due to soot accumulation.
+                      due to urban soot.
                     </p>
                     <p>
                       <span className="font-sans font-bold text-xs text-primary mr-2">B</span>
@@ -122,7 +125,7 @@ export function HeroExamWorkbench() {
                       <span className="underline decoration-mint-500 decoration-2 underline-offset-4 font-medium text-foreground">
                         evapotranspiration
                       </span>{' '}
-                      from vegetated vertical facades lowers interior wall heat by up to 11°C.
+                      from green facades cools interior walls by up to 11°C.
                     </p>
                   </div>
 
@@ -196,11 +199,11 @@ export function HeroExamWorkbench() {
                           <span>
                             <strong>
                               {selectedTfng === 'FALSE'
-                                ? 'Verified Answer: FALSE.'
+                                ? 'Verified: FALSE.'
                                 : 'Re-check Paragraph A.'}
                             </strong>{' '}
-                            Losing 30% cooling efficiency within two monsoons contradicts retaining
-                            full efficiency for five years.
+                            30% cooling loss in two monsoons contradicts retaining full efficiency
+                            for five years.
                           </span>
                         </div>
                       )}
@@ -350,15 +353,14 @@ export function HeroExamWorkbench() {
             </TabsContent>
 
             <TabsContent value="analytics" className="m-0">
-              <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center text-left">
+              <div className="p-5 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center text-left">
                 <div className="md:col-span-4 space-y-2">
                   <Badge variant="brand" className="font-mono">
                     Band Telemetry
                   </Badge>
                   <h3 className="text-3xl font-extrabold font-mono text-foreground">7.5 Overall</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Computed from 14 completed sections, 32.5 practice hours, and weak-question
-                    type diagnostics stored in PostgreSQL.
+                    14 completed sections · 32.5 hrs study · Live weak-type diagnostics.
                   </p>
                 </div>
                 <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">

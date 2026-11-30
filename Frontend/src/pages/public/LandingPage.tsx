@@ -51,37 +51,37 @@ import { cn } from '@/lib/utils';
 
 const FAQ_ITEMS = [
   {
-    q: 'How closely does Exam Mode replicate computer-delivered IELTS?',
-    a: 'Exam Mode mirrors official computer-delivered testing with a split-screen passage and question pane, synchronized countdown timer, text highlighting, candidate scratchpad, review flags, and strict single-play Listening audio rules.',
+    q: 'Does Exam Mode match computer-delivered IELTS?',
+    a: 'Yes — split-screen passages, live countdown timer, highlights, flags & single-play Listening audio.',
   },
   {
     q: 'Are AI Writing and Speaking band estimates official IELTS scores?',
-    a: 'No. Our AI evaluation provides illustrative band estimates aligned with the four Cambridge IELTS marking descriptors to help you diagnose weaknesses quickly. Only official IELTS test centres issue certified scores.',
+    a: 'No. They provide Cambridge-aligned feedback. Only official IELTS test centres issue certified scores.',
   },
   {
     q: 'Can I switch between Academic and General Training?',
-    a: 'Yes. Both Academic and General Training tracks are supported across Reading, Writing Task 1 (Charts/Processes vs Formal & Semi-Formal Letters), Full Mock Tests, and Study Plans.',
+    a: 'Yes — switch anytime across Reading, Writing Task 1, Full Mocks & personalized Study Plans.',
   },
   {
-    q: 'How do Bangladesh BDT prepaid passes and international USD plans work?',
-    a: 'Prepaid BDT passes (designed for bKash, Nagad & local card gateways once activated) run for a fixed 30, 90, or 180 day term without surprise auto-renewal charges.',
+    q: 'How do prepaid BDT and USD plans work?',
+    a: 'Fixed 30, 90, or 180-day passes for bKash, Nagad & cards with zero auto-renewal charges.',
   },
 ];
 
 const AI_TUTOR_SAMPLES = [
   {
-    prompt: 'Why does NOT GIVEN differ from FALSE in Reading?',
+    prompt: 'FALSE vs NOT GIVEN?',
     replyEn:
-      'FALSE means the passage directly contradicts the statement (e.g., passage says "lost 30% efficiency", statement says "maintained full efficiency"). NOT GIVEN means that exact claim is neither confirmed nor denied.',
+      'FALSE contradicts the text directly. NOT GIVEN means that fact is never stated.',
     replyBn:
-      'FALSE মানে প্যাসেজের তথ্যের সাথে বিবৃতিটি সরাসরি সাংঘর্ষিক। আর NOT GIVEN মানে বিবৃতির তথ্যটি প্যাসেজে একেবারেই উল্লেখ নেই।',
+      'FALSE প্যাসেজের তথ্যের সরাসরি বিপরীত, আর NOT GIVEN মানে তথ্যটি প্যাসেজে উল্লেখই নেই।',
   },
   {
-    prompt: 'How do I raise Writing Task 2 Cohesion from 6.0 to 7.5?',
+    prompt: 'Lift Cohesion to Band 7.5?',
     replyEn:
-      'Anchor every body paragraph around one central argument with a clear topic sentence, then link ideas using noun references ("this shift", "such subsidies") instead of repeating "Moreover" mechanically.',
+      'Focus each paragraph on one core argument and connect clauses naturally with noun references.',
     replyBn:
-      'প্রতিটি বডি প্যারাগ্রাফে একটি মূল যুক্তি রাখুন এবং শুরুতে স্পষ্ট Topic Sentence লিখুন। অতিরিক্ত "Moreover/Furthermore" না বসিয়ে Pronoun ও Reference ব্যবহার করুন।',
+      'প্রতিটি প্যারাগ্রাফে একটি মূল যুক্তি রাখুন এবং স্বাভাবিক Reference শব্দ দিয়ে সংযোগ করুন।',
   },
 ];
 
@@ -89,26 +89,26 @@ const PLATFORM_PILLARS = [
   {
     icon: FileCheck2,
     metric: '18 Question Types',
-    title: 'True Computer-Delivered Simulation',
-    detail: 'Timed 4-section mocks, split-pane highlighters, notepad & server-enforced exam mode.',
+    title: 'CBT Exam Simulation',
+    detail: 'Timed 4-section mocks, split panes & flags.',
   },
   {
     icon: Sparkles,
     metric: '4 Official Criteria',
-    title: 'Criterion-Level AI Grading',
-    detail: 'Detailed Writing Task 1/2 essays, inline sentence diffs & Speaking Part 1–3 feedback.',
+    title: 'Instant AI Grading',
+    detail: 'Line-by-line essay fixes & speaking scores.',
   },
   {
     icon: Layers,
     metric: 'EN + বাংলা',
-    title: 'Bilingual Study Suite',
-    detail: 'Grammar lessons, high-band vocabulary flashcards & 24/7 AI Tutor in English and Bengali.',
+    title: 'Bilingual Study Coach',
+    detail: 'Grammar quizzes, flashcards & 24/7 AI tutor.',
   },
   {
     icon: ShieldCheck,
     metric: 'BDT & USD Prepaid',
-    title: 'Local Payments & Full CMS',
-    detail: 'bKash / Nagad / Card pass support alongside a dynamic role-protected Admin question CMS.',
+    title: 'Flexible Passes & CMS',
+    detail: 'bKash / Nagad / Card & role-protected Admin.',
   },
 ];
 
@@ -119,7 +119,7 @@ const TESTIMONIALS = [
     score: 'Band 8.0 Overall',
     breakdown: 'L 8.5 · R 8.0 · W 7.5 · S 7.5',
     quote:
-      'Isolating Matching Headings drills exposed my reading distractors quickly, and the side-by-side Essay Rewriter lifted my Task 2 lexical score cleanly.',
+      'Matching Headings drills and sentence-level essay diffs lifted my Writing to Band 7.5.',
   },
   {
     initials: 'SA',
@@ -127,7 +127,7 @@ const TESTIMONIALS = [
     score: 'Band 7.5 Academic',
     breakdown: 'L 8.0 · R 7.5 · W 7.0 · S 7.5',
     quote:
-      'Practicing inside the computer-delivered split screen with passage highlights made test-day navigation feel completely natural.',
+      'Split-screen passage highlighting made actual exam-day navigation effortless.',
   },
   {
     initials: 'RK',
@@ -135,7 +135,7 @@ const TESTIMONIALS = [
     score: 'Band 7.5 General Training',
     breakdown: 'L 8.0 · R 7.5 · W 7.5 · S 7.0',
     quote:
-      'Having bilingual Bengali grammar notes alongside annotated GT formal letter models in one focused platform saved hours every week.',
+      'Bilingual Bengali notes and annotated GT letter models saved weeks of preparation.',
   },
 ];
 
@@ -150,41 +150,52 @@ export function LandingPage() {
 
   return (
     <div className="bg-background text-foreground overflow-x-hidden">
-      {/* 1. Centered Flagship Hero + Panoramic shadcn CBT Console */}
-      <section className="relative bg-gradient-to-b from-[#F4F7FF] via-background to-background pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-28 border-b border-border">
+      {/* 1. Flagship Studio Hero + Panoramic shadcn CBT Console */}
+      <section className="relative hero-studio-glow pt-10 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-28 border-b border-border overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-editorial-dots opacity-60 pointer-events-none"
+          className="absolute inset-0 bg-editorial-dots opacity-65 [mask-image:radial-gradient(ellipse_at_top,black_50%,transparent_90%)] pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[38rem] max-w-full rounded-full bg-gradient-to-r from-primary/15 via-mint-500/15 to-primary/15 blur-3xl pointer-events-none"
         />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-14">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
           <div className="max-w-3xl mx-auto text-center space-y-5 sm:space-y-6">
-            <Badge
-              variant="outline"
-              className="rounded-full bg-background/90 px-3.5 sm:px-4 py-1.5 shadow-soft text-[11px] sm:text-xs font-semibold text-foreground/80 whitespace-normal text-center leading-snug"
+            <Link
+              to="/demo/mock-test"
+              className="group inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/95 backdrop-blur pl-2 pr-3.5 py-1 text-[11px] sm:text-xs font-semibold text-foreground/85 shadow-soft hover:border-primary/40 transition-all"
             >
-              <span className="h-2 w-2 rounded-full bg-mint-600 animate-pulse shrink-0" />
-              <span>2026 Computer-Delivered IELTS Suite · Academic &amp; General Training</span>
-            </Badge>
+              <Badge variant="mint" className="rounded-full px-2 py-0.5 text-[10px] font-mono uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-mint-600 animate-pulse mr-1" />
+                2026 CBT
+              </Badge>
+              <span>Academic &amp; General Training Suite</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+            </Link>
 
-            <h1 className="text-[2rem] leading-[1.08] sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.035em] text-foreground">
-              Score <span className="text-primary">Band 8.0+</span> with Real Exam Simulation &amp;{' '}
-              <span className="font-serif italic font-semibold text-foreground/80">
-                AI Precision.
+            <h1 className="text-[2.1rem] leading-[1.06] sm:text-5xl lg:text-[3.85rem] font-extrabold tracking-[-0.038em] text-foreground">
+              <span className="bg-gradient-to-r from-primary via-brand-600 to-mint-600 bg-clip-text text-transparent">
+                Band 8.0+
+              </span>{' '}
+              Starts in a{' '}
+              <span className="font-serif italic font-semibold text-foreground/85">
+                Real Exam Room.
               </span>
             </h1>
 
-            <p className="text-sm sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              Practice inside a true split-screen CBT exam room across all 18 Reading &amp; Listening
-              formats, sharpen essays with 4-criterion AI diagnostics, and master weak areas with{' '}
-              <span className="text-foreground font-semibold">EN + বাংলা</span> coaching.
+            <p className="text-sm sm:text-lg text-muted-foreground leading-relaxed max-w-xl mx-auto">
+              Split-screen simulations, instant AI grading &amp;{' '}
+              <span className="text-foreground font-semibold">EN + বাংলা</span> coaching built for
+              higher bands.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Link to="/register" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full sm:w-auto rounded-full px-7 h-11 sm:h-12 text-[15px] shadow-[0_14px_30px_-8px_rgba(37,99,235,0.48)]"
+                  className="w-full sm:w-auto rounded-full px-7 h-11 sm:h-12 text-[15px] shadow-[0_16px_34px_-10px_rgba(37,99,235,0.5)] hover:shadow-[0_18px_38px_-10px_rgba(37,99,235,0.62)] transition-shadow"
                 >
                   Start Free Practice
                   <ArrowRight className="h-4 w-4" />
@@ -194,7 +205,7 @@ export function LandingPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full sm:w-auto rounded-full px-6 h-11 sm:h-12 text-[15px] bg-background shadow-soft"
+                  className="w-full sm:w-auto rounded-full px-6 h-11 sm:h-12 text-[15px] bg-background/95 shadow-soft hover:bg-muted/60"
                 >
                   <Play className="h-3.5 w-3.5 text-primary fill-primary" />
                   Explore Demo Tests
@@ -202,16 +213,34 @@ export function LandingPage() {
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground pt-1">
+            <div className="max-w-2xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 pt-2">
+              {[
+                { val: '18+', label: 'Question Types' },
+                { val: '4 Skills', label: 'Full CBT Mocks' },
+                { val: '4 Criteria', label: 'AI Writing Lab' },
+                { val: 'EN + বাংলা', label: 'Bilingual Coach' },
+              ].map((stat) => (
+                <Card
+                  key={stat.label}
+                  className="bg-background/85 backdrop-blur border-border/75 px-3 py-2.5 shadow-soft text-center"
+                >
+                  <p className="font-mono text-sm sm:text-base font-extrabold text-foreground">
+                    {stat.val}
+                  </p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{stat.label}</p>
+                </Card>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] sm:text-xs font-medium text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> Try live sample exams with zero
-                signup
+                <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> Free public demos
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> Built for bKash, Nagad &amp; USD
+                <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> bKash, Nagad &amp; USD
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> Zero forced auto-renewal
+                <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> Zero auto-renewal
               </span>
             </div>
           </div>
@@ -293,39 +322,39 @@ export function LandingPage() {
             </div>
 
             {modeTab === 'PRACTICE' ? (
-              <Card className="p-6 shadow-soft space-y-3.5 text-sm text-foreground/85">
+              <Card className="p-5 shadow-soft space-y-3 text-sm text-foreground/85">
                 <p className="flex gap-3 items-start">
                   <CheckCircle2 className="h-4 w-4 text-mint-600 shrink-0 mt-0.5" />
-                  Untimed or flexible pacing with pause, highlighting &amp; autosave across sessions.
+                  Flexible timer, color highlights &amp; session autosave.
                 </p>
                 <p className="flex gap-3 items-start">
                   <CheckCircle2 className="h-4 w-4 text-mint-600 shrink-0 mt-0.5" />
-                  Interactive vocabulary glossary (English &amp; বাংলা) inside Reading passages.
+                  Instant EN + বাংলা vocabulary meanings in Reading.
                 </p>
                 <p className="flex gap-3 items-start">
                   <CheckCircle2 className="h-4 w-4 text-mint-600 shrink-0 mt-0.5" />
-                  Replayable Listening audio with playback speed controls and full study transcripts.
+                  Speed controls, replays &amp; full Listening scripts.
                 </p>
               </Card>
             ) : (
-              <Card className="p-6 shadow-soft border-destructive/25 space-y-3.5 text-sm text-foreground/85">
+              <Card className="p-5 shadow-soft border-destructive/25 space-y-3 text-sm text-foreground/85">
                 <p className="flex gap-3 items-start">
                   <Clock className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-                  Strict exam countdown timer with automatic section submission.
+                  Strict exam countdown timer with automatic submit.
                 </p>
                 <p className="flex gap-3 items-start">
                   <Clock className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-                  Single-play audio restriction and locked transcripts during active exam.
+                  Single-play audio &amp; locked scripts during exam.
                 </p>
                 <p className="flex gap-3 items-start">
                   <Clock className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-                  Answers &amp; explanations stay hidden until full submission completes.
+                  Answer keys hidden until full submission finishes.
                 </p>
               </Card>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>Server-validated attempt timing &amp; answer-key isolation</span>
+              <span>Timed on server · Keys isolated</span>
               <Button asChild variant="link" size="sm" className="px-0 h-auto font-semibold">
                 <Link to="/demo/reading">Try Reading Simulator →</Link>
               </Button>
@@ -355,27 +384,27 @@ export function LandingPage() {
               {trackTab === 'ACADEMIC' ? (
                 <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                   <p>
-                    Engineered for university degrees and medical/professional registration. Pairs
-                    dense academic passages with Writing Task 1 charts, maps &amp; process diagrams.
+                    Built for university admission: research passages plus Task 1 charts, maps &amp;
+                    process diagrams.
                   </p>
                   <Badge
                     variant="brand"
                     className="w-full justify-start py-2.5 px-3.5 rounded-xl font-medium whitespace-normal text-left h-auto leading-snug"
                   >
-                    Includes: Full Academic Mock #01 · Archive 2025 · 15 Reading Drills
+                    Academic Mock #01 · 2025 Archive · 15 Drills
                   </Badge>
                 </div>
               ) : (
                 <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                   <p>
-                    Built for migration and international career visas. Features realistic workplace
-                    safety handbooks and schedules plus Formal &amp; Semi-formal Task 1 letters.
+                    Built for global migration: workplace guides, schedules &amp; formal/semi-formal
+                    Task 1 letters.
                   </p>
                   <Badge
                     variant="mint"
                     className="w-full justify-start py-2.5 px-3.5 rounded-xl font-medium whitespace-normal text-left h-auto leading-snug"
                   >
-                    Includes: Workplace Handbook GT · Tool Library Archive · Letter Models
+                    Workplace GT · Tool Archive · Letter Models
                   </Badge>
                 </div>
               )}
@@ -398,17 +427,16 @@ export function LandingPage() {
           className="absolute -top-32 right-0 h-96 w-96 rounded-full bg-primary/20 blur-3xl pointer-events-none"
         />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 space-y-6">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-5 space-y-5">
             <Badge className="bg-mint-500/15 text-mint-300 border-mint-500/30 font-mono">
               <Sparkles className="h-3.5 w-3.5" /> AI Writing &amp; Speaking Lab
             </Badge>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-[1.08]">
-              Pinpoint Every Grammar Slip &amp; Upgrade Essays to Band 8.5
+            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.025em] leading-[1.08]">
+              Turn Band 6.0 Drafts into Band 8.5 Essays.
             </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Submit Writing Task 1 or Task 2 drafts and receive criterion scores aligned to official
-              Cambridge descriptors, inline sentence rewrites, and targeted vocabulary replacements.
+              Criterion-level scoring, inline grammar fixes &amp; spoken fluency feedback in seconds.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Button asChild variant="mint" size="lg" className="rounded-full px-6">
@@ -475,10 +503,10 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
           <div className="max-w-2xl space-y-2.5">
             <Badge variant="brand" className="font-mono uppercase tracking-wider">
-              Complete Learning Suite
+              Study System
             </Badge>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.025em] text-foreground">
-              Diagnostics, Study Roadmaps, Bilingual Tutor &amp; Vocabulary
+              Diagnose Weaknesses. Hit Your Band.
             </h2>
           </div>
 
@@ -632,7 +660,7 @@ export function LandingPage() {
                 Prepaid Study Passes
               </Badge>
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.025em] text-foreground">
-                Transparent Plans With Local BDT &amp; Global USD Support
+                Simple Plans in BDT &amp; USD.
               </h2>
             </div>
 
@@ -657,9 +685,9 @@ export function LandingPage() {
               <Card
                 key={plan.id}
                 className={cn(
-                  'flex flex-col justify-between relative transition-all',
+                  'flex flex-col justify-between relative transition-all duration-200 hover:-translate-y-0.5',
                   plan.isPopular
-                    ? 'border-primary ring-2 ring-primary/15 shadow-[0_24px_54px_-16px_rgba(37,99,235,0.22)]'
+                    ? 'border-primary ring-2 ring-primary/15 shadow-[0_24px_54px_-16px_rgba(37,99,235,0.22)] bg-card'
                     : 'bg-muted/25 border-border/80 hover:bg-card hover:shadow-card'
                 )}
               >
@@ -723,10 +751,10 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
           <div className="max-w-2xl space-y-2">
             <Badge variant="mint" className="font-mono uppercase tracking-wider">
-              Candidate Stories
+              Candidate Results
             </Badge>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.025em] text-foreground">
-              Trusted Across Academic &amp; General Training Aspirants
+              Real Band Jumps Across Tracks.
             </h2>
           </div>
 
@@ -734,7 +762,7 @@ export function LandingPage() {
             {TESTIMONIALS.map((item) => (
               <Card
                 key={item.name}
-                className="shadow-card border-border/80 flex flex-col justify-between p-5 sm:p-7 gap-5 sm:gap-6"
+                className="shadow-card border-border/80 flex flex-col justify-between p-5 sm:p-7 gap-5 sm:gap-6 hover:-translate-y-0.5 hover:border-primary/30 transition-all duration-200"
               >
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -773,11 +801,10 @@ export function LandingPage() {
                 FAQ
               </Badge>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.025em] text-foreground">
-                Common Questions
+                Quick Answers
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Launch public demo simulations freely or register an account to save mock history
-                and personalized weekly plans.
+                Start free demos instantly or sign up to track your band progress.
               </p>
             </div>
 
@@ -810,11 +837,10 @@ export function LandingPage() {
                   Begin Free Today
                 </Badge>
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-                  Ready to Know Your Real IELTS Band?
+                  Know Your Real Band Today.
                 </h2>
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                  Open full computer-delivered Reading &amp; Listening simulations, explore all 18
-                  question formats, and review annotated Band 8.5 Writing models.
+                  Launch timed Reading &amp; Listening simulations or explore Band 8.5 models now.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 shrink-0 w-full sm:w-auto">
