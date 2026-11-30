@@ -287,6 +287,19 @@ export function DashboardShell({
               </div>
               <ChevronDown className="h-3.5 w-3.5 text-slate-400 hidden sm:block" />
             </Link>
+
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              disabled={loggingOut}
+              onClick={() => void handleLogout()}
+              aria-label="Sign out"
+              title="Sign Out"
+              className="h-9 w-9 text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         </header>
 

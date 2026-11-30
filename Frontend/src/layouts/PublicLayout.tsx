@@ -1,14 +1,23 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Menu, X, ArrowRight, LogOut } from 'lucide-react';
 import { BrandLogo, Button } from '@/components/common';
 import { Separator } from '@/components/ui/separator';
 import { useAppSelector } from '@/app/hooks/redux';
+import { useLogoutMutation } from '@/services/api/authApi';
 import { getHomeRouteForRole } from '@/utils/format';
 
 export function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
   const user = useAppSelector((state) => state.auth.user);
+  const [logout, { isLoading: loggingOut }] = useLogoutMutation();
+
+  const handleLogout = async () => {
+    await logout();
+    setMobileOpen(false);
+    navigate('/login');
+  };
 
   const navLinks = [
     { label: 'Features', to: '/#features' },
@@ -59,11 +68,23 @@ export function PublicLayout() {
 
           <div className="hidden lg:flex items-center gap-2.5">
             {user ? (
-              <Link to={getHomeRouteForRole(user.role)}>
-                <Button variant="primary" className="rounded-xl px-4" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Go to Dashboard
+              <>
+                <Link to={getHomeRouteForRole(user.role)}>
+                  <Button variant="primary" className="rounded-xl px-4" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                    Go to Dashboard
+                  </Button>
+                </Link>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-xl px-3.5 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  isLoading={loggingOut}
+                  onClick={() => void handleLogout()}
+                  leftIcon={<LogOut className="h-4 w-4" />}
+                >
+                  Sign Out
                 </Button>
-              </Link>
+              </>
             ) : (
               <>
                 <Link to="/login">
@@ -106,9 +127,21 @@ export function PublicLayout() {
             ))}
             <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
               {user ? (
-                <Link to={getHomeRouteForRole(user.role)} onClick={() => setMobileOpen(false)}>
-                  <Button className="w-full">Open Dashboard</Button>
-                </Link>
+                <>
+                  <Link to={getHomeRouteForRole(user.role)} onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full">Open Dashboard</Button>
+                  </Link>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                    isLoading={loggingOut}
+                    onClick={() => void handleLogout()}
+                    leftIcon={<LogOut className="h-4 w-4" />}
+                  >
+                    Sign Out
+                  </Button>
+                </>
               ) : (
                 <>
                   <Link to="/login" onClick={() => setMobileOpen(false)}>
