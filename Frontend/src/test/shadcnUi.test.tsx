@@ -10,6 +10,7 @@ import uiReducer from '@/app/store/uiSlice';
 import { baseApi } from '@/services/api/baseApi';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { AudioPlayer } from '@/components/exam/AudioPlayer';
+import { BrandLogo, BrandMark } from '@/components/common';
 import { ExamWorkspaceShell } from '@/components/exam/ExamWorkspaceShell';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { DEMO_READING_TEST } from '@/fixtures/publicDemoData';
@@ -169,5 +170,21 @@ describe('shadcn/ui interactive components & controls', () => {
 
     await user.click(screen.getByRole('button', { name: 'Split Stack' }));
     expect(passageContainer).not.toHaveClass('hidden');
+  });
+
+  it('renders ScholarBand IELTS crest mark, gradient wordmark, and IELTS badge', () => {
+    const { container } = render(
+      <div>
+        <BrandLogo showSubtext />
+        <BrandMark data-testid="standalone-mark" />
+      </div>
+    );
+
+    expect(screen.getByText('4-Skill IELTS Studio')).toBeInTheDocument();
+    expect(screen.getByText('IELTS')).toBeInTheDocument();
+    expect(container.textContent).toContain('ScholarBand');
+    const svg = screen.getByTestId('standalone-mark');
+    expect(svg.tagName.toLowerCase()).toBe('svg');
+    expect(svg.querySelectorAll('path').length).toBeGreaterThanOrEqual(5);
   });
 });
