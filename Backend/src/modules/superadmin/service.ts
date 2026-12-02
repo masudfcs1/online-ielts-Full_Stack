@@ -19,8 +19,8 @@ const DEFAULT_ROLE_PERMISSIONS: Record<Role, string[]> = {
 
 const DEFAULT_SETTINGS: Record<string, unknown> = {
   platform: {
-    brandName: 'LexisBand IELTS',
-    supportEmail: 'support@lexisband.example',
+    brandName: 'ScholarBand IELTS',
+    supportEmail: 'support@scholarband.example',
     defaultLanguage: 'bilingual',
     allowPublicDemos: true,
     maintenanceMode: false,

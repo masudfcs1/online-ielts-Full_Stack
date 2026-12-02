@@ -216,7 +216,7 @@ function NotFoundPage() {
       <p className="font-mono text-4xl font-extrabold text-brand-600">404</p>
       <h1 className="text-2xl font-bold text-slate-900">Page Not Found</h1>
       <p className="text-sm text-slate-600 max-w-md">
-        The requested route does not exist on LexisBand IELTS.
+        The requested route does not exist on ScholarBand IELTS.
       </p>
       <Link to="/">
         <Button variant="primary">Return Home</Button>

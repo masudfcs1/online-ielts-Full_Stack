@@ -45,7 +45,7 @@ export function HeroExamWorkbench() {
             </span>
             <Separator orientation="vertical" className="hidden sm:inline-block h-3.5 bg-white/15" />
             <span className="text-[11px] font-mono text-slate-300 tracking-wide">
-              LexisBand CBT · Academic Mock #01
+              ScholarBand CBT · Academic Mock #01
             </span>
             <span className="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />

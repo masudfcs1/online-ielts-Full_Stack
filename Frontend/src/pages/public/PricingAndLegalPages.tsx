@@ -125,7 +125,7 @@ export function LegalPage({ type }: { type: 'terms' | 'privacy' }) {
           {type === 'terms' ? (
             <>
               <p>
-                LexisBand IELTS is an independent examination preparation suite. Practice tests,
+                ScholarBand IELTS is an independent examination preparation suite. Practice tests,
                 computer-delivered simulations, and AI band estimates are educational aids and do
                 not replace official IELTS examinations administered by authorised partners.
               </p>

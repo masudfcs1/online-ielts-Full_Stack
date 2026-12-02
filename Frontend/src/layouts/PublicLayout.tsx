@@ -31,7 +31,7 @@ export function PublicLayout() {
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link to="/" aria-label="LexisBand IELTS Home" className="shrink-0">
+          <Link to="/" aria-label="ScholarBand IELTS Home" className="shrink-0">
             <BrandLogo showSubtext />
           </Link>
 
@@ -209,7 +209,7 @@ export function PublicLayout() {
               <li><Link to="/terms" className="hover:text-white">Terms of Service</Link></li>
               <li><Link to="/privacy" className="hover:text-white">Privacy &amp; Data Security</Link></li>
               <li className="text-slate-400 text-xs pt-2">
-                Support: support@lexisband.example
+                Support: support@scholarband.example
                 <br />
                 Dhaka &amp; Global Remote Support
               </li>
@@ -218,7 +218,7 @@ export function PublicLayout() {
         </div>
         <Separator className="bg-slate-800/80" />
         <div className="py-4 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} LexisBand IELTS Platform. All rights reserved.
+          © {new Date().getFullYear()} ScholarBand IELTS Platform. All rights reserved.
         </div>
       </footer>
     </div>

@@ -19,7 +19,7 @@ import { setMobileNavOpen, toggleSidebar } from '@/app/store/uiSlice';
 import { useLogoutMutation } from '@/services/api/authApi';
 import { canAccessAdminPanel, canAccessSuperadminPanel } from '@/utils/rbac';
 import { cn, resolveAssetUrl } from '@/utils/format';
-import { Badge, BrandLogo } from '@/components/common';
+import { Badge, BrandLogo, BrandMark } from '@/components/common';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -65,13 +65,7 @@ export function DashboardShell({
     <div className="flex flex-col h-full bg-white border-r border-slate-200">
       <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100 shrink-0">
         <Link to="/" className="min-w-0">
-          {collapsed ? (
-            <div className="h-9 w-9 rounded-lg bg-brand-800 text-white font-bold flex items-center justify-center">
-              L
-            </div>
-          ) : (
-            <BrandLogo />
-          )}
+          {collapsed ? <BrandMark className="h-9 w-9 shrink-0 shadow-sm" /> : <BrandLogo />}
         </Link>
         <Button
           type="button"

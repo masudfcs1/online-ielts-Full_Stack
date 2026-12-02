@@ -437,7 +437,7 @@ export function SuperadminGovernanceSettingsPage({
   const [updatePlat, { isLoading: savingPlat }] = useUpdatePlatformSettingsMutation();
   const [updateSec, { isLoading: savingSec }] = useUpdateSecurityConfigMutation();
 
-  const [brandName, setBrandName] = useState(platData?.data?.brandName || 'LexisBand IELTS');
+  const [brandName, setBrandName] = useState(platData?.data?.brandName || 'ScholarBand IELTS');
   const [defaultLanguage, setDefaultLanguage] = useState<'en' | 'bn' | 'bilingual'>('bilingual');
   const [xpPerMockTest, setXpPerMockTest] = useState(250);
   const [sessionTimeoutMinutes, setSessionTimeoutMinutes] = useState(secData?.data?.sessionTimeoutMinutes || 15);

@@ -142,7 +142,7 @@ export function LoginPage() {
 
   return (
     <AuthFrame
-      title="Sign in to LexisBand"
+      title="Sign in to ScholarBand"
       subtitle="Access your IELTS study workspace, mock tests, or administrative console."
     >
       <ApiErrorAlert error={error} />
@@ -179,7 +179,7 @@ export function LoginPage() {
 
       <div className="pt-4 border-t border-slate-100 flex flex-col gap-2 text-center text-xs text-slate-600">
         <span>
-          New to LexisBand?{' '}
+          New to ScholarBand?{' '}
           <Link to="/register" className="text-brand-600 font-semibold hover:underline">
             Create an account
           </Link>

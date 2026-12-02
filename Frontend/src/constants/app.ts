@@ -1,4 +1,4 @@
-export const APP_NAME = import.meta.env.VITE_APP_NAME || 'LexisBand IELTS';
+export const APP_NAME = import.meta.env.VITE_APP_NAME || 'ScholarBand IELTS';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 

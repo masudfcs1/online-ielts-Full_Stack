@@ -59,7 +59,7 @@ const STARTER_READING_FIXTURE = {
   skill: 'READING' as const,
   track: 'ACADEMIC' as const,
   collectionType: 'PRACTICE_TEST' as const,
-  sourceLabel: 'LexisBand Original Practice',
+  sourceLabel: 'ScholarBand Original Practice',
   year: 2026,
   difficulty: 'INTERMEDIATE' as const,
   durationMinutes: 20,
@@ -180,7 +180,7 @@ const STARTER_LISTENING_FIXTURE = {
   skill: 'LISTENING' as const,
   track: 'BOTH' as const,
   collectionType: 'PRACTICE_TEST' as const,
-  sourceLabel: 'LexisBand Audio Studio',
+  sourceLabel: 'ScholarBand Audio Studio',
   year: 2026,
   difficulty: 'FOUNDATION' as const,
   durationMinutes: 10,
@@ -396,7 +396,7 @@ export const seedIeltsDevelopmentData = async (): Promise<void> => {
     await prisma.auditLog.create({
       data: {
         actorId: adminActor?.id ?? null,
-        actorEmail: adminActor?.email ?? 'system@lexisband.local',
+        actorEmail: adminActor?.email ?? 'system@scholarband.local',
         actorRole: adminActor?.role ?? 'SUPER_ADMIN',
         action: 'SYSTEM_SEED_COMPLETED',
         resource: 'ielts_curriculum',
