@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Suspense, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight, LogOut } from 'lucide-react';
-import { BrandLogo, Button } from '@/components/common';
+import { BrandLogo, Button, PageLoader } from '@/components/common';
 import { Separator } from '@/components/ui/separator';
 import { useAppSelector } from '@/app/hooks/redux';
 import { useLogoutMutation } from '@/services/api/authApi';
@@ -9,6 +9,7 @@ import { getHomeRouteForRole } from '@/utils/format';
 
 export function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
   const navigate = useNavigate();
   const user = useAppSelector((state) => state.auth.user);
   const [logout, { isLoading: loggingOut }] = useLogoutMutation();
@@ -160,7 +161,9 @@ export function PublicLayout() {
       </header>
 
       <main className="flex-1">
-        <Outlet />
+        <Suspense key={location.pathname} fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <footer className="bg-[#0B1324] text-slate-300 border-t border-slate-800/80">

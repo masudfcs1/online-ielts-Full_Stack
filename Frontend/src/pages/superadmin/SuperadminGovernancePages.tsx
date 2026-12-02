@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Cpu, Lock, Plug, RefreshCw, ScrollText, ShieldAlert } from 'lucide-react';
 import {
   useGetActivityHistoryQuery,
@@ -57,6 +57,14 @@ export function SuperadminIntegrationsPage({ aiOnly = false }: { aiOnly?: boolea
   const [writingModel, setWritingModel] = useState(aiData?.data?.writingModel || 'gemini-2.5-pro');
   const [speakingModel, setSpeakingModel] = useState(aiData?.data?.speakingModel || 'gemini-2.5-flash');
   const [tutorModel, setTutorModel] = useState(aiData?.data?.tutorModel || 'gemini-2.5-flash');
+
+  useEffect(() => {
+    if (!aiData?.data) return;
+    if (aiData.data.provider) setProvider(aiData.data.provider);
+    if (aiData.data.writingModel) setWritingModel(aiData.data.writingModel);
+    if (aiData.data.speakingModel) setSpeakingModel(aiData.data.speakingModel);
+    if (aiData.data.tutorModel) setTutorModel(aiData.data.tutorModel);
+  }, [aiData?.data]);
 
   return (
     <div className="space-y-6">
@@ -441,6 +449,20 @@ export function SuperadminGovernanceSettingsPage({
   const [defaultLanguage, setDefaultLanguage] = useState<'en' | 'bn' | 'bilingual'>('bilingual');
   const [xpPerMockTest, setXpPerMockTest] = useState(250);
   const [sessionTimeoutMinutes, setSessionTimeoutMinutes] = useState(secData?.data?.sessionTimeoutMinutes || 15);
+
+  useEffect(() => {
+    if (platData?.data) {
+      if (platData.data.brandName) setBrandName(platData.data.brandName);
+      if (platData.data.defaultLanguage) setDefaultLanguage(platData.data.defaultLanguage);
+      if (typeof platData.data.xpPerMockTest === 'number') setXpPerMockTest(platData.data.xpPerMockTest);
+    }
+  }, [platData?.data]);
+
+  useEffect(() => {
+    if (secData?.data?.sessionTimeoutMinutes) {
+      setSessionTimeoutMinutes(secData.data.sessionTimeoutMinutes);
+    }
+  }, [secData?.data]);
 
   return (
     <div className="space-y-6">

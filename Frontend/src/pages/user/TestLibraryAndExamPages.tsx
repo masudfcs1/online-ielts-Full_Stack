@@ -56,7 +56,15 @@ export function TestLibraryPage({
   const [availability, setAvailability] = useState<'ALL' | 'FREE' | 'PREMIUM'>('ALL');
   const [previewSample, setPreviewSample] = useState(false);
 
-  const { data, error, isLoading, isFetching, refetch } = useGetTestsQuery({
+  useEffect(() => {
+    setSearch('');
+    setTrack('');
+    setSkill(defaultSkill || '');
+    setDifficulty('');
+    setAvailability('ALL');
+  }, [defaultSkill, defaultCollection]);
+
+  const { data, currentData, error, isLoading, isFetching, refetch } = useGetTestsQuery({
     search: search || undefined,
     track: track || undefined,
     skill: skill || undefined,
@@ -64,6 +72,8 @@ export function TestLibraryPage({
     difficulty: difficulty || undefined,
     isFree: availability === 'ALL' ? undefined : availability === 'FREE',
   });
+
+  const resolvedData = currentData ?? (isFetching ? undefined : data);
 
   const sampleList = useMemo(() => {
     const base: IeltsTest[] = [
@@ -97,7 +107,7 @@ export function TestLibraryPage({
     });
   }, [skill, track, search]);
 
-  const tests = data?.data ?? (previewSample ? sampleList : []);
+  const tests = resolvedData?.data ?? (previewSample ? sampleList : []);
 
   const resolvePlayRoute = (test: IeltsTest, mode: TestMode) => {
     const base =

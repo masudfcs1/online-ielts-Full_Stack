@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Edit2, Eye, Plus, Shield, Trash2, UserCheck } from 'lucide-react';
 import {
   useCreateUserMutation,
@@ -50,7 +50,14 @@ export function AdminUsersPage({
   const [sortBy, setSortBy] = useState<UsersQueryParams['sortBy']>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  const { data, error, isLoading, refetch } = useGetUsersQuery({
+  useEffect(() => {
+    setPage(1);
+    setSearch('');
+    setRoleFilter(fixedRoleFilter || '');
+    setStatusFilter('');
+  }, [fixedRoleFilter]);
+
+  const { data, currentData, error, isLoading, isFetching, refetch } = useGetUsersQuery({
     page,
     limit: 10,
     search: search || undefined,
@@ -310,10 +317,10 @@ export function AdminUsersPage({
       />
 
       <DataTable
-        data={data?.data || []}
+        data={currentData?.data ?? (isFetching ? [] : data?.data || [])}
         columns={columns}
         rowKey={(u) => u.id}
-        isLoading={isLoading}
+        isLoading={isLoading || (isFetching && !currentData)}
         search={search}
         onSearchChange={(v) => {
           setSearch(v);

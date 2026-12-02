@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Suspense, useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   ChevronDown,
@@ -11,7 +11,6 @@ import {
   Shield,
   X,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import type { NavGroup } from '@/constants/navigation';
 import { ROLE_LABELS } from '@/constants/app';
 import { useAppDispatch, useAppSelector } from '@/app/hooks/redux';
@@ -19,7 +18,8 @@ import { setMobileNavOpen, toggleSidebar } from '@/app/store/uiSlice';
 import { useLogoutMutation } from '@/services/api/authApi';
 import { canAccessAdminPanel, canAccessSuperadminPanel } from '@/utils/rbac';
 import { cn, resolveAssetUrl } from '@/utils/format';
-import { Badge, BrandLogo, BrandMark } from '@/components/common';
+import { Badge, BrandLogo, BrandMark, DashboardSkeleton } from '@/components/common';
+import { prefetchPortalChunks, prefetchRouteByPath } from '@/routes/routeLoaders';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,12 +40,36 @@ export function DashboardShell({
   notificationsPath,
 }: DashboardShellProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const collapsed = useAppSelector((state) => state.ui.sidebarCollapsed);
   const mobileOpen = useAppSelector((state) => state.ui.mobileNavOpen);
   const [navFilter, setNavFilter] = useState('');
   const [logout, { isLoading: loggingOut }] = useLogoutMutation();
+
+  const portalRoot: '/app' | '/admin' | '/superadmin' = location.pathname.startsWith('/superadmin')
+    ? '/superadmin'
+    : location.pathname.startsWith('/admin')
+      ? '/admin'
+      : '/app';
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => prefetchPortalChunks(portalRoot));
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => prefetchPortalChunks(portalRoot), 200);
+    return () => window.clearTimeout(timer);
+  }, [portalRoot]);
 
   const handleLogout = async () => {
     await logout();
@@ -127,6 +151,9 @@ export function DashboardShell({
                   key={item.to}
                   to={item.to}
                   end={item.end}
+                  onMouseEnter={() => prefetchRouteByPath(item.to)}
+                  onFocus={() => prefetchRouteByPath(item.to)}
+                  onPointerDown={() => prefetchRouteByPath(item.to)}
                   onClick={() => dispatch(setMobileNavOpen(false))}
                   title={collapsed ? item.label : undefined}
                   className={({ isActive }) =>
@@ -253,6 +280,7 @@ export function DashboardShell({
             {notificationsPath && (
               <Link
                 to={notificationsPath}
+                onMouseEnter={() => prefetchRouteByPath(notificationsPath)}
                 aria-label="Notifications"
                 className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
               >
@@ -262,6 +290,7 @@ export function DashboardShell({
 
             <Link
               to={profilePath}
+              onMouseEnter={() => prefetchRouteByPath(profilePath)}
               className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-border hover:bg-muted/50 transition-colors"
             >
               <Avatar className="h-7 w-7 border border-border">
@@ -298,13 +327,9 @@ export function DashboardShell({
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16 }}
-          >
+          <Suspense key={location.pathname} fallback={<DashboardSkeleton />}>
             <Outlet />
-          </motion.div>
+          </Suspense>
         </main>
       </div>
     </div>

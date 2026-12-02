@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Edit2, Plus, Trash2, Users } from 'lucide-react';
 import { useGetAdminDashboardAnalyticsQuery } from '@/services/api/dashboardApi';
@@ -190,12 +190,22 @@ export function AdminContentManagementPage({
   const [selectedIds, setSelectedIds] = useState<Array<string | number>>([]);
   const [deleteTarget, setDeleteTarget] = useState<IeltsTest | null>(null);
 
-  const { data, error, isLoading, refetch } = useGetTestsQuery({
+  useEffect(() => {
+    setSearch('');
+    setStatusFilter('');
+    setBuilderTest(openBuilderInitially ? undefined! : null);
+    setShowBuilder(openBuilderInitially);
+    setSelectedIds([]);
+  }, [filterSkill, filterCollection, openBuilderInitially]);
+
+  const { data, currentData, error, isLoading, isFetching, refetch } = useGetTestsQuery({
     search: search || undefined,
     skill: filterSkill,
     collectionType: filterCollection,
     status: statusFilter || undefined,
   });
+
+  const resolvedData = currentData ?? (isFetching ? undefined : data);
 
   const [createTest, { isLoading: creating }] = useCreateTestMutation();
   const [updateTest, { isLoading: updating }] = useUpdateTestMutation();
@@ -203,7 +213,7 @@ export function AdminContentManagementPage({
   const [deleteTest, { isLoading: deleting }] = useDeleteTestMutation();
   const [uploadMedia] = useUploadMediaAssetMutation();
 
-  const tests = data?.data ?? (previewSample ? [DEMO_READING_TEST, DEMO_LISTENING_TEST] : []);
+  const tests = resolvedData?.data ?? (previewSample ? [DEMO_READING_TEST, DEMO_LISTENING_TEST] : []);
 
   const handleSave = async (testPayload: IeltsTest, publish: boolean) => {
     try {
@@ -351,7 +361,7 @@ export function AdminContentManagementPage({
           data={tests}
           columns={columns}
           rowKey={(t) => t.id}
-          isLoading={isLoading}
+          isLoading={isLoading || (isFetching && !currentData)}
           search={search}
           onSearchChange={setSearch}
           selectable
