@@ -17,6 +17,7 @@ router.use(authenticate, authorize(Role.SUPER_ADMIN, Role.ADMIN, Role.MANAGER));
 
 router.get('/analytics/overview', adminController.getAnalyticsOverview);
 router.get('/reports', adminController.getAnalyticsOverview);
+router.get('/ai-evaluations', adminController.getAiEvaluations);
 
 router.post(
   '/tests',

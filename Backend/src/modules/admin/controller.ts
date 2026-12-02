@@ -145,6 +145,10 @@ export class AdminController {
     const data = await adminService.updateSupportTicket(req.params.id, body.status);
     return sendSuccess(res, 'Ticket updated', data);
   });
+
+  getAiEvaluations = catchAsync(async (_req: Request, res: Response, _next: NextFunction) => {
+    return sendSuccess(res, 'AI evaluations retrieved', await adminService.getAiEvaluations());
+  });
 }
 
 export const adminController = new AdminController();

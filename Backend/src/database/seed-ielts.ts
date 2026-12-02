@@ -333,14 +333,76 @@ export const seedIeltsDevelopmentData = async (): Promise<void> => {
   }
 
   if ((await prisma.announcement.count()) === 0) {
-    await prisma.announcement.create({
+    await prisma.announcement.createMany({
+      data: [
+        {
+          title: 'All IELTS Modules & Demo Q&As Live',
+          message:
+            'Practice tests, all 18 question drills, Full Mock exams, Writing model answers, Speaking cues, Grammar quizzes, and Vocabulary flashcards are ready in PostgreSQL.',
+          audience: 'ALL',
+          severity: 'INFO',
+          isActive: true,
+        },
+        {
+          title: 'Weekly Band 8+ Full Mock Challenge',
+          message:
+            'Complete a full Academic or General Training simulation this week to unlock streak XP and benchmark your Band accuracy across all four modules.',
+          audience: 'USER',
+          severity: 'IMPORTANT',
+          isActive: true,
+        },
+        {
+          title: 'AI Writing & Speaking Rubric Diagnostics Active',
+          message:
+            'Submit Task 1/Task 2 essays or Speaking Part 1–3 responses for criterion-level feedback across Coherence, Lexical Resource, and Grammar.',
+          audience: 'ALL',
+          severity: 'INFO',
+          isActive: true,
+        },
+      ],
+    });
+  }
+
+  if ((await prisma.supportTicket.count()) === 0) {
+    const sampleUser = await prisma.user.findFirst({ orderBy: { id: 'asc' } });
+    if (sampleUser) {
+      await prisma.supportTicket.createMany({
+        data: [
+          {
+            userId: sampleUser.id,
+            subject: 'How to switch between Academic & GT Writing prompts?',
+            category: 'Study Workflow',
+            message:
+              'I want to practice General Training Task 1 letters alongside Academic essays in my Study Plan.',
+            status: 'RESOLVED',
+            priority: 'MEDIUM',
+          },
+          {
+            userId: sampleUser.id,
+            subject: 'Listening audio replay counter clarification',
+            category: 'Exam Simulation',
+            message:
+              'Does Strict Exam Mode lock audio playback to one listen per section like computer-delivered IELTS?',
+            status: 'OPEN',
+            priority: 'HIGH',
+          },
+        ],
+      });
+    }
+  }
+
+  if ((await prisma.auditLog.count()) === 0) {
+    const adminActor = await prisma.user.findFirst({ orderBy: { id: 'asc' } });
+    await prisma.auditLog.create({
       data: {
-        title: 'All IELTS Modules & Demo Q&As Live',
-        message:
-          'Practice tests, all 18 question drills, Full Mock exams, Writing model answers, Speaking cues, Grammar quizzes, and Vocabulary flashcards are ready in PostgreSQL.',
-        audience: 'ALL',
-        severity: 'INFO',
-        isActive: true,
+        actorId: adminActor?.id ?? null,
+        actorEmail: adminActor?.email ?? 'system@lexisband.local',
+        actorRole: adminActor?.role ?? 'SUPER_ADMIN',
+        action: 'SYSTEM_SEED_COMPLETED',
+        resource: 'ielts_curriculum',
+        resourceId: 'seed-ielts-v1',
+        details:
+          'Seeded full IELTS test bank, grammar quizzes, 20 vocabulary cards, and ops fixtures.',
       },
     });
   }

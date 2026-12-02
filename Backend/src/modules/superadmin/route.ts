@@ -20,6 +20,7 @@ router.post('/plans', validate(SavePlanSchema), superadminController.savePlan);
 router.patch('/plans/:id', validate(SavePlanSchema), superadminController.savePlan);
 router.get('/audit-logs', superadminController.getAuditLogs);
 router.get('/activity-history', superadminController.getAuditLogs);
+router.get('/payments', superadminController.getPayments);
 
 router.get('/settings/platform', superadminController.getSetting('platform'));
 router.patch(

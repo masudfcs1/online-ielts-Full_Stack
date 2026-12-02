@@ -20,6 +20,7 @@ import {
   CardHeader,
   ConfirmDialog,
   EndpointStatusBanner,
+  FormCardSkeleton,
   Modal,
 } from '@/components/common';
 import { PasswordField, TextField } from '@/components/forms/FormFields';
@@ -207,8 +208,8 @@ export function ProfilePage() {
             <h2 className="text-sm font-bold text-slate-900">Account Details</h2>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <p className="text-sm text-slate-500">Loading profile...</p>
+            {isLoading && !user ? (
+              <FormCardSkeleton fields={4} />
             ) : (
               <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

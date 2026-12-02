@@ -22,7 +22,16 @@ import {
 } from '@/fixtures/publicDemoData';
 import { OFFICIAL_AI_DISCLAIMER } from '@/constants/app';
 import type { IeltsTrack, WritingEvaluationResult, WritingRewriteResponse } from '@/types/ielts.types';
-import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  EndpointStatusBanner,
+  ListRowsSkeleton,
+  SplitStudioSkeleton,
+} from '@/components/common';
 import { RichTextEditor } from '@/components/forms/RichTextEditor';
 import { AudioRecorder } from '@/components/exam/AudioRecorder';
 import { Input, NativeSelect, NativeSelectOption, Textarea } from '@/components/ui';
@@ -37,8 +46,18 @@ export function UserWritingPage() {
   const [track, setTrack] = useState<IeltsTrack>('ACADEMIC');
   const [previewSample, setPreviewSample] = useState(false);
 
-  const { data: promptsData, error: promptsError, refetch } = useGetWritingPromptsQuery({ track });
-  const { data: submissionsData } = useGetWritingSubmissionsQuery();
+  const {
+    data: promptsData,
+    error: promptsError,
+    isLoading: loadingPrompts,
+    isFetching: fetchingPrompts,
+    refetch,
+  } = useGetWritingPromptsQuery({ track });
+  const {
+    data: submissionsData,
+    isLoading: loadingSubmissions,
+    isFetching: fetchingSubmissions,
+  } = useGetWritingSubmissionsQuery();
   const [saveDraft, { isLoading: savingDraft }] = useSaveWritingDraftMutation();
   const [submitEval, { isLoading: evaluating, error: evalError }] =
     useSubmitWritingForEvaluationMutation();
@@ -128,7 +147,9 @@ export function UserWritingPage() {
         }}
       />
 
-      {prompts.length > 0 && activePrompt && (
+      {(loadingPrompts || fetchingPrompts) && prompts.length === 0 ? (
+        <SplitStudioSkeleton />
+      ) : prompts.length > 0 && activePrompt ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
@@ -236,16 +257,65 @@ export function UserWritingPage() {
               )}
 
               <Card>
-                <CardHeader>
-                  <h3 className="text-sm font-bold text-slate-900">Previous Writing Submissions</h3>
+                <CardHeader className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    My Writing Submissions &amp; Saved Drafts
+                  </h3>
+                  {submissionsData?.data ? (
+                    <Badge tone="neutral">{submissionsData.data.length} saved</Badge>
+                  ) : null}
                 </CardHeader>
                 <CardContent className="text-xs text-slate-600">
-                  {submissionsData?.data?.length ? (
-                    <ul className="space-y-2">
+                  {(loadingSubmissions || fetchingSubmissions) && !submissionsData?.data ? (
+                    <ListRowsSkeleton rows={3} />
+                  ) : submissionsData?.data?.length ? (
+                    <ul className="space-y-2.5">
                       {submissionsData.data.map((sub) => (
-                        <li key={sub.id} className="flex justify-between border-b border-slate-100 pb-2">
-                          <span className="font-medium text-slate-900">{sub.promptTitle}</span>
-                          <Badge tone="brand">{sub.wordCount} words</Badge>
+                        <li
+                          key={sub.id}
+                          className="rounded-lg border border-slate-100 p-3 space-y-2"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <p className="font-semibold text-slate-900 truncate">
+                                {sub.promptTitle}
+                              </p>
+                              <p className="text-[11px] text-slate-500">
+                                {sub.taskType.replace(/_/g, ' ')} ·{' '}
+                                {new Date(sub.updatedAt || sub.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <Badge tone={sub.status === 'EVALUATED' ? 'mint' : 'neutral'}>
+                                {sub.status}
+                              </Badge>
+                              <Badge tone="brand">{sub.wordCount}w</Badge>
+                              {sub.evaluation?.overallEstimatedBand ? (
+                                <Badge tone="mint">
+                                  Band {sub.evaluation.overallEstimatedBand.toFixed(1)}
+                                </Badge>
+                              ) : null}
+                            </div>
+                          </div>
+                          {sub.plainText && (
+                            <p className="text-[11px] text-slate-600 line-clamp-2">
+                              {sub.plainText}
+                            </p>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedPromptId(sub.promptId);
+                              setHtml(sub.contentHtml || `<p>${sub.plainText}</p>`);
+                              setPlainText(sub.plainText);
+                              setWordCount(sub.wordCount);
+                              if (sub.evaluation) setEvaluation(sub.evaluation);
+                              toast.info('Loaded into Writing Studio');
+                            }}
+                          >
+                            Load into Studio
+                          </Button>
                         </li>
                       ))}
                     </ul>
@@ -257,7 +327,7 @@ export function UserWritingPage() {
             </div>
           </div>
         </>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -395,8 +465,18 @@ export function AiRewriterPage() {
 export function UserSpeakingPage() {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data: topicsData, error, refetch } = useGetSpeakingTopicsQuery();
-  const { data: attemptsData } = useGetSpeakingAttemptsQuery();
+  const {
+    data: topicsData,
+    error,
+    isLoading: loadingTopics,
+    isFetching: fetchingTopics,
+    refetch,
+  } = useGetSpeakingTopicsQuery();
+  const {
+    data: attemptsData,
+    isLoading: loadingAttempts,
+    isFetching: fetchingAttempts,
+  } = useGetSpeakingAttemptsQuery();
   const [submitRecording, { isLoading: submitting, error: submitError }] =
     useSubmitSpeakingRecordingMutation();
   const [aiExaminerTurn, { isLoading: askingExaminer }] = useAiExaminerTurnMutation();
@@ -485,7 +565,9 @@ export function UserSpeakingPage() {
         </div>
       )}
 
-      {activeTopic && activePart && (
+      {(loadingTopics || fetchingTopics) && topics.length === 0 ? (
+        <SplitStudioSkeleton />
+      ) : activeTopic && activePart ? (
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2">
             {activeTopic.parts.map((p, idx) => (
@@ -616,25 +698,51 @@ export function UserSpeakingPage() {
                 </Card>
               )}
 
-              {attemptsData?.data && attemptsData.data.length > 0 && (
-                <Card>
-                  <CardHeader>
-                    <h3 className="text-sm font-bold text-slate-900">Previous Speaking Attempts</h3>
-                  </CardHeader>
-                  <CardContent className="space-y-2 text-xs">
-                    {attemptsData.data.map((a) => (
-                      <div key={a.id} className="flex justify-between">
-                        <span>{a.topicTitle} (Part {a.part})</span>
-                        <Badge tone="brand">{a.status}</Badge>
+              <Card>
+                <CardHeader className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Past Speaking Attempts &amp; Transcripts
+                  </h3>
+                  {attemptsData?.data ? (
+                    <Badge tone="neutral">{attemptsData.data.length} logged</Badge>
+                  ) : null}
+                </CardHeader>
+                <CardContent className="space-y-2.5 text-xs">
+                  {(loadingAttempts || fetchingAttempts) && !attemptsData?.data ? (
+                    <ListRowsSkeleton rows={3} />
+                  ) : attemptsData?.data && attemptsData.data.length > 0 ? (
+                    attemptsData.data.map((a) => (
+                      <div key={a.id} className="rounded-lg border border-slate-100 p-3 space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-900">
+                            {a.topicTitle} (Part {a.part})
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <Badge tone="neutral">{formatDurationClock(a.durationSeconds)}</Badge>
+                            <Badge tone={a.status === 'EVALUATED' ? 'mint' : 'brand'}>
+                              {a.status}
+                            </Badge>
+                          </div>
+                        </div>
+                        {a.transcript && (
+                          <p className="text-[11px] text-slate-600 line-clamp-2">{a.transcript}</p>
+                        )}
+                        <p className="text-[11px] text-slate-400">
+                          {new Date(a.createdAt).toLocaleString()}
+                        </p>
                       </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              )}
+                    ))
+                  ) : (
+                    <p className="text-slate-500">
+                      Record a response above to build your Speaking history &amp; AI band evaluations.
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -4,13 +4,20 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks/redux';
 import { setCurrency } from '@/app/store/uiSlice';
 import { useGetSubscriptionPlansQuery } from '@/services/api/platformOpsApi';
 import { SAMPLE_SUBSCRIPTION_PLANS } from '@/fixtures/publicDemoData';
-import { Badge, Button, Card, CardContent, EndpointStatusBanner } from '@/components/common';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  EndpointStatusBanner,
+  PricingGridSkeleton,
+} from '@/components/common';
 import { cn } from '@/utils/format';
 
 export function PublicPricingPage() {
   const dispatch = useAppDispatch();
   const currency = useAppSelector((state) => state.ui.currency);
-  const { data, error, refetch } = useGetSubscriptionPlansQuery();
+  const { data, error, isLoading, isFetching, refetch } = useGetSubscriptionPlansQuery();
   const plans = data?.data?.length ? data.data : SAMPLE_SUBSCRIPTION_PLANS;
 
   return (
@@ -52,46 +59,56 @@ export function PublicPricingPage() {
         />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        {plans.map((plan) => (
-          <Card
-            key={plan.id}
-            className={cn(
-              'flex flex-col justify-between',
-              plan.isPopular && 'border-brand-500 ring-2 ring-brand-500/20'
-            )}
-          >
-            <CardContent className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold text-slate-900">{plan.name}</h2>
-                {plan.isPopular && <Badge tone="brand">Recommended</Badge>}
+      {(isLoading || isFetching) && !data?.data ? (
+        <PricingGridSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {plans.map((plan) => (
+            <Card
+              key={plan.id}
+              className={cn(
+                'flex flex-col justify-between',
+                plan.isPopular && 'border-brand-500 ring-2 ring-brand-500/20'
+              )}
+            >
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bold text-slate-900">{plan.name}</h2>
+                  {plan.isPopular && <Badge tone="brand">Recommended</Badge>}
+                </div>
+                <p className="text-2xl font-extrabold font-mono text-slate-900">
+                  {currency === 'BDT' ? `৳${plan.priceBdt.toLocaleString()}` : `$${plan.priceUsd}`}
+                  <span className="text-xs font-sans font-normal text-slate-500">
+                    {' '}/ {plan.billingCycleDays}d
+                  </span>
+                </p>
+                <p className="text-xs text-slate-600">{plan.description}</p>
+                {plan.limits && (
+                  <p className="text-[11px] font-mono text-slate-500">
+                    Mocks/mo: {plan.limits.mockTestsPerMonth ?? 'UNLIMITED'} · AI Writing:{' '}
+                    {plan.limits.aiWritingEvaluations ?? 'UNLIMITED'}
+                  </p>
+                )}
+                <ul className="space-y-2 text-xs text-slate-700 border-t border-slate-100 pt-3">
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Check className="h-3.5 w-3.5 text-mint-600 shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+              <div className="p-5 pt-0">
+                <Link to="/register">
+                  <Button variant={plan.isPopular ? 'primary' : 'outline'} className="w-full">
+                    Get Started
+                  </Button>
+                </Link>
               </div>
-              <p className="text-2xl font-extrabold font-mono text-slate-900">
-                {currency === 'BDT' ? `৳${plan.priceBdt.toLocaleString()}` : `$${plan.priceUsd}`}
-                <span className="text-xs font-sans font-normal text-slate-500">
-                  {' '}/ {plan.billingCycleDays}d
-                </span>
-              </p>
-              <p className="text-xs text-slate-600">{plan.description}</p>
-              <ul className="space-y-2 text-xs text-slate-700 border-t border-slate-100 pt-3">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check className="h-3.5 w-3.5 text-mint-600 shrink-0 mt-0.5" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-            <div className="p-5 pt-0">
-              <Link to="/register">
-                <Button variant={plan.isPopular ? 'primary' : 'outline'} className="w-full">
-                  Get Started
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        ))}
-      </div>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

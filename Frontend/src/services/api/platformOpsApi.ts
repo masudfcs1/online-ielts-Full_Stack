@@ -7,6 +7,7 @@ import type {
   PaymentTransaction,
   PlatformNotification,
   SubscriptionPlan,
+  SuperadminPaymentsResponse,
   SupportTicket,
   UserSubscription,
 } from '@/types/ielts.types';
@@ -101,6 +102,10 @@ export const platformOpsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['SupportTickets'],
     }),
+    getSuperadminPayments: builder.query<IApiResponse<SuperadminPaymentsResponse>, void>({
+      query: () => '/superadmin/payments',
+      providesTags: ['Subscriptions'],
+    }),
   }),
 });
 
@@ -118,4 +123,5 @@ export const {
   useCreateAnnouncementMutation,
   useGetSupportTicketsQuery,
   useUpdateSupportTicketMutation,
+  useGetSuperadminPaymentsQuery,
 } = platformOpsApi;

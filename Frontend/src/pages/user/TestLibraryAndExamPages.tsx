@@ -20,7 +20,16 @@ import type {
   TestCollectionType,
   TestMode,
 } from '@/types/ielts.types';
-import { Badge, Button, Card, CardContent, EmptyState, EndpointStatusBanner } from '@/components/common';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardGridSkeleton,
+  EmptyState,
+  EndpointStatusBanner,
+  ExamWorkspaceSkeleton,
+} from '@/components/common';
 import { Input, NativeSelect, NativeSelectOption } from '@/components/ui';
 import { ExamWorkspaceShell } from '@/components/exam/ExamWorkspaceShell';
 import { computeLocalDemoEvaluation } from '@/utils/scoring';
@@ -47,7 +56,7 @@ export function TestLibraryPage({
   const [availability, setAvailability] = useState<'ALL' | 'FREE' | 'PREMIUM'>('ALL');
   const [previewSample, setPreviewSample] = useState(false);
 
-  const { data, error, isLoading, refetch } = useGetTestsQuery({
+  const { data, error, isLoading, isFetching, refetch } = useGetTestsQuery({
     search: search || undefined,
     track: track || undefined,
     skill: skill || undefined,
@@ -195,8 +204,8 @@ export function TestLibraryPage({
         </CardContent>
       </Card>
 
-      {isLoading ? (
-        <p className="text-sm text-slate-500">Loading test library...</p>
+      {(isLoading || isFetching) && tests.length === 0 ? (
+        <CardGridSkeleton count={6} />
       ) : tests.length === 0 ? (
         <EmptyState
           icon={<BookOpen className="h-6 w-6" />}
@@ -222,8 +231,25 @@ export function TestLibraryPage({
 
                 <div>
                   <h2 className="text-base font-bold text-slate-900">{test.title}</h2>
-                  <p className="text-xs text-slate-500 mt-1">{test.categoryName}</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {test.categoryName}
+                    {test.sourceLabel ? ` · ${test.sourceLabel}` : ''}
+                    {test.year ? ` (${test.year})` : ''}
+                  </p>
+                  {test.subtitle && (
+                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">{test.subtitle}</p>
+                  )}
                 </div>
+
+                {test.tags?.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {test.tags.slice(0, 3).map((tag) => (
+                      <Badge key={tag} tone="neutral">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-3 gap-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
                   <span className="inline-flex items-center gap-1">
@@ -263,7 +289,7 @@ export function TestLibraryPage({
 }
 
 export function QuestionDrillsPage() {
-  const { data } = useGetTestsQuery({ limit: 50 });
+  const { data, isLoading, isFetching } = useGetTestsQuery({ limit: 50 });
   const liveTests = data?.data || [];
 
   const drillCatalog: Array<{
@@ -331,32 +357,36 @@ export function QuestionDrillsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {drillCatalog.map((d) => {
-          const liveCount = getQuestionCountForType(d.type);
-          return (
-            <Card key={d.type}>
-              <CardContent className="p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <Badge tone="brand">{d.skill}</Badge>
-                  <span className="text-xs font-mono text-slate-500">
-                    {liveCount > 0 ? `${liveCount} live Qs` : 'Demo fixture'}
-                  </span>
-                </div>
-                <h2 className="text-base font-bold text-slate-900">
-                  {QUESTION_TYPE_LABELS[d.type]} Practice
-                </h2>
-                <p className="text-xs text-slate-600">{d.desc}</p>
-                <Link to={resolveDrillTarget(d.skill, d.type)} className="block pt-2">
-                  <Button size="sm" variant="outline" className="w-full">
-                    Launch Drill Session
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      {(isLoading || isFetching) && liveTests.length === 0 ? (
+        <CardGridSkeleton count={6} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {drillCatalog.map((d) => {
+            const liveCount = getQuestionCountForType(d.type);
+            return (
+              <Card key={d.type}>
+                <CardContent className="p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Badge tone="brand">{d.skill}</Badge>
+                    <span className="text-xs font-mono text-slate-500">
+                      {liveCount > 0 ? `${liveCount} live Qs` : 'Demo fixture'}
+                    </span>
+                  </div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    {QUESTION_TYPE_LABELS[d.type]} Practice
+                  </h2>
+                  <p className="text-xs text-slate-600">{d.desc}</p>
+                  <Link to={resolveDrillTarget(d.skill, d.type)} className="block pt-2">
+                    <Button size="sm" variant="outline" className="w-full">
+                      Launch Drill Session
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -368,7 +398,7 @@ export function ExamSessionPage() {
   const toast = useToast();
   const mode = (params.get('mode') as TestMode) || 'PRACTICE';
 
-  const { data, error, isLoading, refetch } = useGetTestByIdQuery(id || '', { skip: !id });
+  const { data, error, isLoading, isFetching, refetch } = useGetTestByIdQuery(id || '', { skip: !id });
   const [startAttempt, { data: attemptData }] = useStartAttemptMutation();
   const [saveProgress] = useSaveAttemptProgressMutation();
   const [submitAttempt, { isLoading: submitting }] = useSubmitAttemptMutation();
@@ -432,7 +462,7 @@ export function ExamSessionPage() {
         onToggleSamplePreview={() => setPreviewSample((p) => !p)}
       />
 
-      {isLoading && <p className="text-sm text-slate-500">Loading exam workspace...</p>}
+      {(isLoading || isFetching) && !activeTest && <ExamWorkspaceSkeleton />}
 
       {localResult && (
         <Card className="border-mint-200 bg-mint-50/40">

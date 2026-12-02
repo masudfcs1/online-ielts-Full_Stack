@@ -155,6 +155,51 @@ export class SuperadminService {
     });
   }
 
+  async getPayments(limit = 100) {
+    const [transactions, paidAgg] = await Promise.all([
+      prisma.paymentTransaction.findMany({
+        include: {
+          user: { select: { name: true, email: true } },
+          plan: { select: { code: true, name: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: Math.min(100, limit),
+      }),
+      prisma.paymentTransaction.aggregate({
+        where: { status: 'COMPLETED' },
+        _sum: { amount: true },
+        _count: true,
+      }),
+    ]);
+
+    return {
+      summary: {
+        totalTransactions: transactions.length,
+        paidCount: paidAgg._count,
+        totalRevenueBdt: Number(paidAgg._sum.amount ?? 0),
+        gateways: [
+          { provider: 'bKash', status: 'CONFIGURED', currency: 'BDT' },
+          { provider: 'Nagad', status: 'CONFIGURED', currency: 'BDT' },
+          { provider: 'SSLCommerz / Card', status: 'CONFIGURED', currency: 'BDT' },
+          { provider: 'Paddle', status: 'STANDBY', currency: 'USD' },
+        ],
+      },
+      transactions: transactions.map((t) => ({
+        id: t.id,
+        reference: t.reference,
+        userName: t.user.name,
+        userEmail: t.user.email,
+        planCode: t.plan.code,
+        planName: t.plan.name,
+        amount: Number(t.amount),
+        currency: t.currency,
+        provider: t.provider,
+        status: t.status,
+        createdAt: t.createdAt,
+      })),
+    };
+  }
+
   async getSetting(key: string) {
     const row = await prisma.platformSetting.findUnique({ where: { key } });
     return row?.valueJson ?? DEFAULT_SETTINGS[key] ?? {};

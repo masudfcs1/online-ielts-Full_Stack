@@ -1,6 +1,10 @@
 import { baseApi } from './baseApi';
 import type { IApiResponse } from '@/types/api.types';
-import type { AdminAnalyticsOverview, UserDashboardSummary } from '@/types/ielts.types';
+import type {
+  AdminAiEvaluationsResponse,
+  AdminAnalyticsOverview,
+  UserDashboardSummary,
+} from '@/types/ielts.types';
 
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -22,6 +26,14 @@ export const dashboardApi = baseApi.injectEndpoints({
       query: () => '/admin/analytics/overview',
       providesTags: ['AdminAnalytics'],
     }),
+    getAdminReports: builder.query<IApiResponse<AdminAnalyticsOverview>, void>({
+      query: () => '/admin/reports',
+      providesTags: ['AdminAnalytics'],
+    }),
+    getAdminAiEvaluations: builder.query<IApiResponse<AdminAiEvaluationsResponse>, void>({
+      query: () => '/admin/ai-evaluations',
+      providesTags: ['AdminAnalytics'],
+    }),
     getSuperadminAnalytics: builder.query<
       IApiResponse<AdminAnalyticsOverview & { revenueBdt30d: number; apiLatencyMs: number }>,
       void
@@ -36,5 +48,7 @@ export const {
   useGetUserDashboardQuery,
   useGetUserAnalyticsQuery,
   useGetAdminDashboardAnalyticsQuery,
+  useGetAdminReportsQuery,
+  useGetAdminAiEvaluationsQuery,
   useGetSuperadminAnalyticsQuery,
 } = dashboardApi;

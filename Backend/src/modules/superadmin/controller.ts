@@ -44,6 +44,15 @@ export class SuperadminController {
     return sendSuccess(res, 'Audit logs retrieved', await superadminService.getAuditLogs(limit));
   });
 
+  getPayments = catchAsync(async (req: Request, res: Response, _next: NextFunction) => {
+    const limit = typeof req.query.limit === 'string' ? Number(req.query.limit) : 100;
+    return sendSuccess(
+      res,
+      'Payment transactions retrieved',
+      await superadminService.getPayments(limit)
+    );
+  });
+
   getSetting = (key: string) =>
     catchAsync(async (_req: Request, res: Response, _next: NextFunction) => {
       return sendSuccess(res, `${key} settings retrieved`, await superadminService.getSetting(key));

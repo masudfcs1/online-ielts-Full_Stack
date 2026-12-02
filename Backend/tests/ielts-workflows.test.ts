@@ -333,6 +333,43 @@ void test('end-to-end IELTS workflows: RBAC, Admin Builder, Attempt Grading, Wri
       body: form,
     });
     assert.equal(spkSubmitRes.status, 201);
+
+    // 8. Admin Reports, Admin AI Evaluations & Superadmin Payments endpoints + RBAC
+    const adminReportsRes = await fetch(`${baseUrl}/admin/reports`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(adminReportsRes.status, 200);
+    const reportsJson = (await adminReportsRes.json()) as {
+      data: { totalUsers: number; totalTests: number };
+    };
+    assert.ok(reportsJson.data.totalUsers >= 3);
+
+    const adminAiRes = await fetch(`${baseUrl}/admin/ai-evaluations`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(adminAiRes.status, 200);
+    const adminAiJson = (await adminAiRes.json()) as {
+      data: { summary: { totalEvaluations: number }; evaluations: Array<{ id: string }> };
+    };
+    assert.ok(Array.isArray(adminAiJson.data.evaluations));
+
+    const forbiddenPaymentsRes = await fetch(`${baseUrl}/superadmin/payments`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(forbiddenPaymentsRes.status, 403);
+
+    const saPaymentsRes = await fetch(`${baseUrl}/superadmin/payments`, {
+      headers: { Authorization: `Bearer ${saToken}` },
+    });
+    assert.equal(saPaymentsRes.status, 200);
+    const saPaymentsJson = (await saPaymentsRes.json()) as {
+      data: {
+        summary: { gateways: Array<{ provider: string }> };
+        transactions: Array<{ id: string }>;
+      };
+    };
+    assert.ok(saPaymentsJson.data.summary.gateways.length >= 3);
+    assert.ok(Array.isArray(saPaymentsJson.data.transactions));
   } finally {
     try {
       if (createdTestId) {

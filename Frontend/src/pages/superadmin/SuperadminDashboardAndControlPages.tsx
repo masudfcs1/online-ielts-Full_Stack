@@ -5,18 +5,35 @@ import { useGetUsersQuery } from '@/services/api/usersApi';
 import { useGetRolesQuery, useGetRolePermissionsQuery, useUpdateRolePermissionsMutation } from '@/services/api/rolesApi';
 import { useGetSuperadminAnalyticsQuery } from '@/services/api/dashboardApi';
 import { useGetHealthQuery, useGetReadyQuery } from '@/services/api/systemApi';
-import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  EndpointStatusBanner,
+  StatsGridSkeleton,
+} from '@/components/common';
 import { Input } from '@/components/ui/input';
 import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
 
 export function SuperadminDashboardPage() {
-  const { data: health, error: healthError } = useGetHealthQuery();
-  const { data: ready } = useGetReadyQuery();
-  const { data: usersData } = useGetUsersQuery({ page: 1, limit: 5 });
-  const { data: analyticsData, error: analyticsError } = useGetSuperadminAnalyticsQuery();
+  const { data: health, error: healthError, isLoading: loadingHealth } = useGetHealthQuery();
+  const { data: ready, isLoading: loadingReady } = useGetReadyQuery();
+  const { data: usersData, isLoading: loadingUsers } = useGetUsersQuery({ page: 1, limit: 5 });
+  const {
+    data: analyticsData,
+    error: analyticsError,
+    isLoading: loadingStats,
+    isFetching: fetchingStats,
+  } = useGetSuperadminAnalyticsQuery();
 
   const stats = analyticsData?.data;
+  const showKpiSkeleton =
+    (loadingHealth || loadingReady || loadingUsers || loadingStats || fetchingStats) &&
+    !health &&
+    !stats;
 
   return (
     <div className="space-y-6">
@@ -47,50 +64,54 @@ export function SuperadminDashboardPage() {
         error={healthError || analyticsError}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-slate-500">API Liveness (/health)</p>
-              <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
-                {health?.status?.toUpperCase() || 'OFFLINE'}
+      {showKpiSkeleton ? (
+        <StatsGridSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card>
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-xs text-slate-500">API Liveness (/health)</p>
+                <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
+                  {health?.status?.toUpperCase() || 'OFFLINE'}
+                </p>
+              </div>
+              <Badge tone={health?.success ? 'mint' : 'red'}>
+                {health?.success ? 'OK' : 'DOWN'}
+              </Badge>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-xs text-slate-500">PostgreSQL Readiness (/ready)</p>
+                <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
+                  {ready?.status?.toUpperCase() || 'UNKNOWN'}
+                </p>
+              </div>
+              <Badge tone={ready?.success ? 'mint' : 'amber'}>
+                {ready?.success ? 'READY' : 'CHECK'}
+              </Badge>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-xs text-slate-500">Total Users (Live DB)</p>
+              <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
+                {usersData?.meta?.total ?? stats?.totalUsers ?? '—'}
               </p>
-            </div>
-            <Badge tone={health?.success ? 'mint' : 'red'}>
-              {health?.success ? 'OK' : 'DOWN'}
-            </Badge>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-slate-500">PostgreSQL Readiness (/ready)</p>
-              <p className="text-xl font-extrabold font-mono text-slate-900 mt-1">
-                {ready?.status?.toUpperCase() || 'UNKNOWN'}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-xs text-slate-500">30d Revenue (BDT)</p>
+              <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
+                {stats?.revenueBdt30d !== undefined ? `৳${stats.revenueBdt30d.toLocaleString()}` : '—'}
               </p>
-            </div>
-            <Badge tone={ready?.success ? 'mint' : 'amber'}>
-              {ready?.success ? 'READY' : 'CHECK'}
-            </Badge>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-slate-500">Total Users (Live DB)</p>
-            <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
-              {usersData?.meta?.total ?? stats?.totalUsers ?? '—'}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-slate-500">30d Revenue (BDT)</p>
-            <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
-              {stats?.revenueBdt30d !== undefined ? `৳${stats.revenueBdt30d.toLocaleString()}` : '—'}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
@@ -105,7 +126,12 @@ const DEFAULT_PERMISSION_MATRIX: Record<string, string[]> = {
 
 export function RolePermissionPage() {
   const toast = useToast();
-  const { data: rolesData, error: rolesError, refetch } = useGetRolesQuery();
+  const {
+    data: rolesData,
+    error: rolesError,
+    isLoading: loadingRoles,
+    refetch,
+  } = useGetRolesQuery();
   const { data: permData, error: permError } = useGetRolePermissionsQuery();
   const [updatePermissions] = useUpdateRolePermissionsMutation();
   const [selectedRole, setSelectedRole] = useState('ADMIN');
@@ -135,30 +161,34 @@ export function RolePermissionPage() {
         onRetry={() => void refetch()}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-        {(roles.length ? roles : Object.keys(DEFAULT_PERMISSION_MATRIX).map((name) => ({ name, label: name, description: '', level: 0 }))).map(
-          (role) => (
-            <Button
-              key={role.name}
-              type="button"
-              variant="outline"
-              onClick={() => setSelectedRole(role.name)}
-              className={`h-auto rounded-xl p-4 flex flex-col items-stretch text-left whitespace-normal ${
-                selectedRole === role.name
-                  ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
-                  : 'border-border bg-card hover:bg-muted/50'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <KeyRound className="h-4 w-4 text-primary" />
-                {role.level > 0 && <Badge tone="slate">Lvl {role.level}</Badge>}
-              </div>
-              <p className="font-bold text-sm text-foreground mt-2">{role.label}</p>
-              <p className="text-[11px] font-mono text-muted-foreground">{role.name}</p>
-            </Button>
-          )
-        )}
-      </div>
+      {loadingRoles && roles.length === 0 ? (
+        <StatsGridSkeleton count={5} colsClassName="grid-cols-1 md:grid-cols-5" />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          {(roles.length ? roles : Object.keys(DEFAULT_PERMISSION_MATRIX).map((name) => ({ name, label: name, description: '', level: 0 }))).map(
+            (role) => (
+              <Button
+                key={role.name}
+                type="button"
+                variant="outline"
+                onClick={() => setSelectedRole(role.name)}
+                className={`h-auto rounded-xl p-4 flex flex-col items-stretch text-left whitespace-normal ${
+                  selectedRole === role.name
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-border bg-card hover:bg-muted/50'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <KeyRound className="h-4 w-4 text-primary" />
+                  {role.level > 0 && <Badge tone="slate">Lvl {role.level}</Badge>}
+                </div>
+                <p className="font-bold text-sm text-foreground mt-2">{role.label}</p>
+                <p className="text-[11px] font-mono text-muted-foreground">{role.name}</p>
+              </Button>
+            )
+          )}
+        </div>
+      )}
 
       <Card>
         <CardHeader className="flex items-center justify-between">

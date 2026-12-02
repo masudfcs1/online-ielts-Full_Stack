@@ -19,7 +19,17 @@ import {
 } from '@/fixtures/publicDemoData';
 import { useAppDispatch, useAppSelector } from '@/app/hooks/redux';
 import { setCurrency } from '@/app/store/uiSlice';
-import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardGridSkeleton,
+  CardHeader,
+  EndpointStatusBanner,
+  ListRowsSkeleton,
+  PricingGridSkeleton,
+} from '@/components/common';
 import { NativeSelect, NativeSelectOption } from '@/components/ui';
 import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
@@ -28,7 +38,7 @@ import { cn } from '@/utils/format';
 export function LeaderboardPage() {
   const [scope, setScope] = useState<'weekly' | 'global'>('weekly');
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetLeaderboardQuery({ scope });
+  const { data, error, isLoading, isFetching, refetch } = useGetLeaderboardQuery({ scope });
   const rows = data?.data ?? (previewSample ? SAMPLE_LEADERBOARD : []);
 
   return (
@@ -63,45 +73,49 @@ export function LeaderboardPage() {
         onToggleSamplePreview={() => setPreviewSample((p) => !p)}
       />
 
-      <Card>
-        <CardContent className="p-0 divide-y divide-slate-100">
-          {rows.map((entry) => (
-            <div key={entry.userId} className="px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-              <div className="flex items-center gap-3">
-                <span className="h-8 w-8 rounded-full bg-slate-900 text-white font-mono text-xs font-bold flex items-center justify-center">
-                  #{entry.rank}
-                </span>
-                <div>
-                  <p className="font-bold text-sm text-slate-900">{entry.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {entry.league} · Est. Band {entry.estimatedBand.toFixed(1)}
-                  </p>
+      {(isLoading || isFetching) && rows.length === 0 ? (
+        <ListRowsSkeleton rows={5} />
+      ) : (
+        <Card>
+          <CardContent className="p-0 divide-y divide-slate-100">
+            {rows.map((entry) => (
+              <div key={entry.userId} className="px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="h-8 w-8 rounded-full bg-slate-900 text-white font-mono text-xs font-bold flex items-center justify-center">
+                    #{entry.rank}
+                  </span>
+                  <div>
+                    <p className="font-bold text-sm text-slate-900">{entry.name}</p>
+                    <p className="text-xs text-slate-500">
+                      {entry.league} · Est. Band {entry.estimatedBand.toFixed(1)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1 text-amber-600">
+                    <Flame className="h-3.5 w-3.5" /> {entry.streakDays}d
+                  </span>
+                  <Badge tone="brand">
+                    <Trophy className="h-3 w-3" /> {entry.xp.toLocaleString()} XP
+                  </Badge>
                 </div>
               </div>
-              <div className="flex items-center gap-3 text-xs font-semibold">
-                <span className="inline-flex items-center gap-1 text-amber-600">
-                  <Flame className="h-3.5 w-3.5" /> {entry.streakDays}d
-                </span>
-                <Badge tone="brand">
-                  <Trophy className="h-3 w-3" /> {entry.xp.toLocaleString()} XP
-                </Badge>
+            ))}
+            {rows.length === 0 && (
+              <div className="p-8 text-center text-xs text-slate-500">
+                No leaderboard rankings loaded from server yet.
               </div>
-            </div>
-          ))}
-          {rows.length === 0 && (
-            <div className="p-8 text-center text-xs text-slate-500">
-              No leaderboard rankings loaded from server yet.
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
 
 export function AchievementsPage() {
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetAchievementsQuery();
+  const { data, error, isLoading, isFetching, refetch } = useGetAchievementsQuery();
   const badges = data?.data ?? (previewSample ? SAMPLE_ACHIEVEMENTS : []);
 
   return (
@@ -122,36 +136,40 @@ export function AchievementsPage() {
         onToggleSamplePreview={() => setPreviewSample((p) => !p)}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {badges.map((b) => (
-          <Card key={b.id} className={b.unlocked ? 'border-mint-200 bg-mint-50/20' : ''}>
-            <CardContent className="p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <Badge tone={b.unlocked ? 'mint' : 'neutral'}>
-                  {b.unlocked ? 'Unlocked' : 'In Progress'}
-                </Badge>
-                <span className="font-mono text-xs font-bold text-brand-700">+{b.xpReward} XP</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-amber-600" />
-                <h2 className="font-bold text-slate-900 text-sm">{b.title}</h2>
-              </div>
-              <p className="text-xs text-slate-600">{b.description}</p>
-              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                <div
-                  className="h-full bg-mint-600 rounded-full"
-                  style={{
-                    width: `${Math.min(100, Math.round((b.progressCurrent / Math.max(1, b.progressTarget)) * 100))}%`,
-                  }}
-                />
-              </div>
-              <p className="text-[11px] font-mono text-slate-500">
-                {b.progressCurrent} / {b.progressTarget}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {(isLoading || isFetching) && badges.length === 0 ? (
+        <CardGridSkeleton count={6} showFooter={false} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {badges.map((b) => (
+            <Card key={b.id} className={b.unlocked ? 'border-mint-200 bg-mint-50/20' : ''}>
+              <CardContent className="p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <Badge tone={b.unlocked ? 'mint' : 'neutral'}>
+                    {b.unlocked ? 'Unlocked' : 'In Progress'}
+                  </Badge>
+                  <span className="font-mono text-xs font-bold text-brand-700">+{b.xpReward} XP</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Award className="h-5 w-5 text-amber-600" />
+                  <h2 className="font-bold text-slate-900 text-sm">{b.title}</h2>
+                </div>
+                <p className="text-xs text-slate-600">{b.description}</p>
+                <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-mint-600 rounded-full"
+                    style={{
+                      width: `${Math.min(100, Math.round((b.progressCurrent / Math.max(1, b.progressTarget)) * 100))}%`,
+                    }}
+                  />
+                </div>
+                <p className="text-[11px] font-mono text-slate-500">
+                  {b.progressCurrent} / {b.progressTarget}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -163,9 +181,19 @@ export function SubscriptionPage() {
   const [provider, setProvider] = useState<'bkash' | 'nagad' | 'card' | 'paddle'>('bkash');
   const [previewSample, setPreviewSample] = useState(false);
 
-  const { data: plansData, error: plansError, refetch } = useGetSubscriptionPlansQuery();
+  const {
+    data: plansData,
+    error: plansError,
+    isLoading: loadingPlans,
+    isFetching: fetchingPlans,
+    refetch,
+  } = useGetSubscriptionPlansQuery();
   const { data: currentSub } = useGetCurrentSubscriptionQuery();
-  const { data: payments } = useGetPaymentHistoryQuery();
+  const {
+    data: payments,
+    isLoading: loadingPayments,
+    isFetching: fetchingPayments,
+  } = useGetPaymentHistoryQuery();
   const [checkout, { isLoading: upgrading }] = useInitiateSubscriptionUpgradeMutation();
 
   const plans = plansData?.data ?? (previewSample ? SAMPLE_SUBSCRIPTION_PLANS : []);
@@ -244,41 +272,53 @@ export function SubscriptionPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {plans.map((plan) => (
-          <Card key={plan.id} className={cn('flex flex-col justify-between', plan.isPopular && 'border-brand-500')}>
-            <CardContent className="p-5 space-y-3">
-              <h2 className="font-bold text-slate-900">{plan.name}</h2>
-              <p className="text-2xl font-extrabold font-mono">
-                {currency === 'BDT' ? `৳${plan.priceBdt.toLocaleString()}` : `$${plan.priceUsd}`}
-              </p>
-              <ul className="space-y-1.5 text-xs text-slate-600">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex gap-1.5">
-                    <Check className="h-3.5 w-3.5 text-mint-600 shrink-0 mt-0.5" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-            <div className="p-5 pt-0">
-              <Button
-                className="w-full"
-                isLoading={upgrading}
-                variant={plan.isPopular ? 'primary' : 'outline'}
-                onClick={() => void handleUpgrade(plan.id)}
-              >
-                {plan.priceUsd === 0 ? 'Current Free Tier' : 'Proceed to Checkout'}
-              </Button>
-            </div>
-          </Card>
-        ))}
-      </div>
+      {(loadingPlans || fetchingPlans) && plans.length === 0 ? (
+        <PricingGridSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {plans.map((plan) => (
+            <Card key={plan.id} className={cn('flex flex-col justify-between', plan.isPopular && 'border-brand-500')}>
+              <CardContent className="p-5 space-y-3">
+                <h2 className="font-bold text-slate-900">{plan.name}</h2>
+                <p className="text-2xl font-extrabold font-mono">
+                  {currency === 'BDT' ? `৳${plan.priceBdt.toLocaleString()}` : `$${plan.priceUsd}`}
+                </p>
+                {plan.limits && (
+                  <p className="text-[11px] font-mono text-slate-500">
+                    Mocks/mo: {plan.limits.mockTestsPerMonth ?? 'UNLIMITED'} · AI Writing:{' '}
+                    {plan.limits.aiWritingEvaluations ?? 'UNLIMITED'}
+                  </p>
+                )}
+                <ul className="space-y-1.5 text-xs text-slate-600">
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-mint-600 shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+              <div className="p-5 pt-0">
+                <Button
+                  className="w-full"
+                  isLoading={upgrading}
+                  variant={plan.isPopular ? 'primary' : 'outline'}
+                  onClick={() => void handleUpgrade(plan.id)}
+                >
+                  {plan.priceUsd === 0 ? 'Current Free Tier' : 'Proceed to Checkout'}
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <Card>
         <CardHeader><h2 className="text-sm font-bold text-slate-900">Payment History</h2></CardHeader>
         <CardContent className="text-xs text-slate-600">
-          {payments?.data?.length ? (
+          {(loadingPayments || fetchingPayments) && !payments?.data ? (
+            <ListRowsSkeleton rows={3} />
+          ) : payments?.data?.length ? (
             <div className="space-y-2">
               {payments.data.map((tx) => (
                 <div key={tx.id} className="flex justify-between border-b border-slate-100 pb-2">
@@ -299,8 +339,8 @@ export function SubscriptionPage() {
 export function NotificationsPage() {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetNotificationsQuery();
-  const { data: annData } = useGetAnnouncementsQuery();
+  const { data, error, isLoading, isFetching, refetch } = useGetNotificationsQuery();
+  const { data: annData, isLoading: loadingAnnouncements } = useGetAnnouncementsQuery();
   const [markRead] = useMarkNotificationReadMutation();
 
   const announcements = annData?.data ?? (previewSample ? SAMPLE_ANNOUNCEMENTS : []);
@@ -340,7 +380,9 @@ export function NotificationsPage() {
 
       <Card>
         <CardContent className="p-5 space-y-3">
-          {notifications.length === 0 ? (
+          {(isLoading || isFetching || loadingAnnouncements) && notifications.length === 0 ? (
+            <ListRowsSkeleton rows={4} />
+          ) : notifications.length === 0 ? (
             <div className="text-center py-8 text-xs text-slate-500 space-y-2">
               <Bell className="h-6 w-6 mx-auto text-slate-400" />
               <p>No personal notifications returned from server.</p>

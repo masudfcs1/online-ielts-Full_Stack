@@ -32,8 +32,19 @@ import {
   SAMPLE_VOCABULARY,
 } from '@/fixtures/publicDemoData';
 import type { IeltsTrack } from '@/types/ielts.types';
-import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardGridSkeleton,
+  CardHeader,
+  EndpointStatusBanner,
+  ListRowsSkeleton,
+  SplitStudioSkeleton,
+} from '@/components/common';
 import { Input, NativeSelect, NativeSelectOption, Textarea } from '@/components/ui';
+import { Progress } from '@/components/ui/progress';
 import { SelectField, TextField } from '@/components/forms/FormFields';
 import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
@@ -43,7 +54,7 @@ import { cn } from '@/utils/format';
 export function StudyPlanPage() {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetStudyPlanQuery();
+  const { data, error, isLoading, isFetching, refetch } = useGetStudyPlanQuery();
   const [generatePlan, { isLoading: generating, error: genError }] = useGenerateStudyPlanMutation();
   const [toggleTask] = useToggleStudyTaskMutation();
 
@@ -144,21 +155,26 @@ export function StudyPlanPage() {
         </CardContent>
       </Card>
 
-      {plan && (
+      {(isLoading || isFetching) && !plan ? (
+        <ListRowsSkeleton rows={4} />
+      ) : plan ? (
         <div className="space-y-4">
           <Card>
-            <CardContent className="p-5 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-xs text-slate-500">Overall Plan Progress</p>
-                <p className="text-xl font-extrabold text-slate-900">
-                  {plan.progressPercent}% Complete · {plan.daysRemaining} Days Remaining
-                </p>
+            <CardContent className="p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs text-slate-500">Overall Plan Progress</p>
+                  <p className="text-xl font-extrabold text-slate-900">
+                    {plan.progressPercent}% Complete · {plan.daysRemaining} Days Remaining
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {plan.weakSkills.map((w) => (
+                    <Badge key={w} tone="amber">Focus: {w}</Badge>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {plan.weakSkills.map((w) => (
-                  <Badge key={w} tone="amber">Focus: {w}</Badge>
-                ))}
-              </div>
+              <Progress value={Math.min(100, plan.progressPercent)} className="h-2.5" />
             </CardContent>
           </Card>
 
@@ -198,7 +214,7 @@ export function StudyPlanPage() {
             ))}
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -208,7 +224,7 @@ export function LearningLibraryPage() {
   const [moduleFilter, setModuleFilter] = useState('');
   const [previewSample, setPreviewSample] = useState(false);
   const [activeLessonId, setActiveLessonId] = useState<string>('');
-  const { data, error, refetch } = useGetLearningLibraryQuery(
+  const { data, error, isLoading, isFetching, refetch } = useGetLearningLibraryQuery(
     moduleFilter ? { module: moduleFilter } : undefined
   );
   const [completeLesson] = useCompleteLibraryLessonMutation();
@@ -251,7 +267,9 @@ export function LearningLibraryPage() {
         onToggleSamplePreview={() => setPreviewSample((p) => !p)}
       />
 
-      {lessons.length > 0 && activeLesson && (
+      {(isLoading || isFetching) && lessons.length === 0 ? (
+        <SplitStudioSkeleton />
+      ) : lessons.length > 0 && activeLesson ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 space-y-2.5">
             {lessons.map((lesson) => (
@@ -322,14 +340,14 @@ export function LearningLibraryPage() {
             </CardContent>
           </Card>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
 
 export function GrammarPage() {
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetGrammarLessonsQuery();
+  const { data, error, isLoading, isFetching, refetch } = useGetGrammarLessonsQuery();
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
 
   const lessons = data?.data ?? (previewSample ? SAMPLE_GRAMMAR_LESSONS : []);
@@ -352,57 +370,61 @@ export function GrammarPage() {
         onToggleSamplePreview={() => setPreviewSample((p) => !p)}
       />
 
-      <div className="space-y-5">
-        {lessons.map((lesson) => (
-          <Card key={lesson.id}>
-            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <Badge tone="brand">{lesson.category}</Badge>
-                <h2 className="text-base font-bold text-slate-900 mt-1">{lesson.title}</h2>
-              </div>
-              <Badge tone="neutral">{lesson.level}</Badge>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 leading-relaxed">
-                  <p className="font-bold text-slate-900 mb-1">English Explanation</p>
-                  {lesson.englishExplanation}
+      {(isLoading || isFetching) && lessons.length === 0 ? (
+        <SplitStudioSkeleton />
+      ) : (
+        <div className="space-y-5">
+          {lessons.map((lesson) => (
+            <Card key={lesson.id}>
+              <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <Badge tone="brand">{lesson.category}</Badge>
+                  <h2 className="text-base font-bold text-slate-900 mt-1">{lesson.title}</h2>
                 </div>
-                <div className="rounded-lg bg-mint-50/60 border border-mint-200 p-3.5 text-xs text-slate-800 leading-relaxed">
-                  <p className="font-bold text-mint-900 mb-1">বাংলা ব্যাখ্যা</p>
-                  {lesson.bengaliExplanation}
-                </div>
-              </div>
-
-              {lesson.quiz.map((q) => {
-                const chosen = selectedAnswers[q.id];
-                return (
-                  <div key={q.id} className="rounded-lg border border-slate-200 p-3.5 space-y-2">
-                    <p className="font-semibold text-slate-900 text-xs">{q.question}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {q.options.map((opt, idx) => (
-                        <Button
-                          key={opt}
-                          type="button"
-                          size="sm"
-                          variant={chosen === idx ? (idx === q.correctIndex ? 'mint' : 'danger') : 'outline'}
-                          onClick={() => setSelectedAnswers((prev) => ({ ...prev, [q.id]: idx }))}
-                          className="text-xs font-medium"
-                        >
-                          {opt}
-                        </Button>
-                      ))}
-                    </div>
-                    {chosen !== undefined && (
-                      <p className="text-xs text-slate-600 pt-1">{q.explanation}</p>
-                    )}
+                <Badge tone="neutral">{lesson.level}</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4 text-sm">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 leading-relaxed">
+                    <p className="font-bold text-slate-900 mb-1">English Explanation</p>
+                    {lesson.englishExplanation}
                   </div>
-                );
-              })}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                  <div className="rounded-lg bg-mint-50/60 border border-mint-200 p-3.5 text-xs text-slate-800 leading-relaxed">
+                    <p className="font-bold text-mint-900 mb-1">বাংলা ব্যাখ্যা</p>
+                    {lesson.bengaliExplanation}
+                  </div>
+                </div>
+
+                {lesson.quiz.map((q) => {
+                  const chosen = selectedAnswers[q.id];
+                  return (
+                    <div key={q.id} className="rounded-lg border border-slate-200 p-3.5 space-y-2">
+                      <p className="font-semibold text-slate-900 text-xs">{q.question}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {q.options.map((opt, idx) => (
+                          <Button
+                            key={opt}
+                            type="button"
+                            size="sm"
+                            variant={chosen === idx ? (idx === q.correctIndex ? 'mint' : 'danger') : 'outline'}
+                            onClick={() => setSelectedAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                            className="text-xs font-medium"
+                          >
+                            {opt}
+                          </Button>
+                        ))}
+                      </div>
+                      {chosen !== undefined && (
+                        <p className="text-xs text-slate-600 pt-1">{q.explanation}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -415,7 +437,7 @@ export function VocabularyPage() {
   const [flipped, setFlipped] = useState(false);
   const [previewSample, setPreviewSample] = useState(false);
 
-  const { data, error, refetch } = useGetVocabularyQuery({
+  const { data, error, isLoading, isFetching, refetch } = useGetVocabularyQuery({
     search: search || undefined,
     savedOnly: savedOnly || undefined,
   });
@@ -482,7 +504,9 @@ export function VocabularyPage() {
         className="w-full sm:w-80 h-10"
       />
 
-      {flashcardIdx !== null && words[flashcardIdx] ? (
+      {(isLoading || isFetching) && words.length === 0 ? (
+        <CardGridSkeleton count={6} showFooter={false} />
+      ) : flashcardIdx !== null && words[flashcardIdx] ? (
         <Card className="max-w-xl mx-auto text-center">
           <CardContent className="p-8 space-y-4">
             <Badge tone="brand">{words[flashcardIdx].topic}</Badge>
@@ -493,6 +517,13 @@ export function VocabularyPage() {
                 <p>{words[flashcardIdx].meaning}</p>
                 <p className="text-mint-700 font-medium">{words[flashcardIdx].bengaliTranslation}</p>
                 <p className="italic text-xs text-slate-500">“{words[flashcardIdx].exampleSentence}”</p>
+                {words[flashcardIdx].collocations?.length > 0 && (
+                  <div className="flex flex-wrap justify-center gap-1 pt-1">
+                    {words[flashcardIdx].collocations.map((col) => (
+                      <Badge key={col} tone="neutral">{col}</Badge>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <p className="text-xs text-slate-400">Click Flip Card to reveal definition and বাংলা meaning</p>
@@ -585,6 +616,9 @@ export function VocabularyPage() {
                   {item.synonyms.map((s) => (
                     <Badge key={s} tone="neutral">{s}</Badge>
                   ))}
+                  {item.collocations?.map((col) => (
+                    <Badge key={col} tone="brand">{col}</Badge>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -599,7 +633,7 @@ export function AiTutorPage() {
   const toast = useToast();
   const [input, setInput] = useState('');
   const [language, setLanguage] = useState<'en' | 'bn' | 'bilingual'>('bilingual');
-  const { data, error, refetch } = useGetAiTutorHistoryQuery();
+  const { data, error, isLoading, isFetching, refetch } = useGetAiTutorHistoryQuery();
   const [sendMessage, { isLoading: sending, error: sendError }] = useSendAiTutorMessageMutation();
 
   const messages = data?.data || [];
@@ -667,7 +701,9 @@ export function AiTutorPage() {
           </div>
 
           <div className="min-h-[260px] max-h-[420px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-            {messages.length === 0 ? (
+            {(isLoading || isFetching) && messages.length === 0 ? (
+              <ListRowsSkeleton rows={3} />
+            ) : messages.length === 0 ? (
               <div className="text-center py-12 text-xs text-slate-500 space-y-2">
                 <Bot className="h-8 w-8 mx-auto text-brand-600" />
                 <p>No chat history loaded yet. Send a question to connect with the backend AI Tutor API.</p>
@@ -725,8 +761,19 @@ export function TypingPracticePage() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const { data: historyData, error } = useGetTypingSessionsQuery();
+  const {
+    data: historyData,
+    error,
+    isLoading: loadingHistory,
+    isFetching: fetchingHistory,
+  } = useGetTypingSessionsQuery();
   const [saveSession, { isLoading: saving }] = useSaveTypingSessionMutation();
+
+  const typingHistory = historyData?.data ?? [];
+  const peakWpm = typingHistory.reduce((best, s) => Math.max(best, s.wpm), 0);
+  const avgTypingAccuracy = typingHistory.length
+    ? Math.round(typingHistory.reduce((sum, s) => sum + s.accuracyPercent, 0) / typingHistory.length)
+    : 0;
 
   const target = TYPING_PROMPTS[promptIdx];
 
@@ -844,6 +891,51 @@ export function TypingPracticePage() {
               Save Session to History
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">
+              Recent Typing Sessions &amp; Personal Best
+            </h2>
+            <p className="text-xs text-slate-500">
+              Peak WPM: <strong className="font-mono text-slate-900">{peakWpm}</strong> · Avg Accuracy:{' '}
+              <strong className="font-mono text-slate-900">{avgTypingAccuracy}%</strong> · Total:{' '}
+              <strong className="font-mono text-slate-900">{typingHistory.length}</strong> sessions
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {(loadingHistory || fetchingHistory) && typingHistory.length === 0 ? (
+            <ListRowsSkeleton rows={3} />
+          ) : typingHistory.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              Complete an IELTS passage drill above and save your session to track typing speed over time.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {typingHistory.map((session) => (
+                <div
+                  key={session.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 p-3 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-slate-900">{session.promptTitle}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {session.wordCount} words in {session.durationSeconds}s ·{' '}
+                      {new Date(session.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge tone="brand">{session.wpm} WPM</Badge>
+                    <Badge tone="mint">{session.accuracyPercent}% Acc</Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

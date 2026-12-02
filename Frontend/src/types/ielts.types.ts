@@ -599,3 +599,50 @@ export interface AdminAnalyticsOverview {
   publishedTests: number;
   activeSubscriptions: number;
 }
+
+export interface AdminAiEvaluationRecord {
+  id: string;
+  userName: string;
+  userEmail: string;
+  module: IeltsSkill;
+  overallEstimatedBand: number | null;
+  status: string;
+  provider: string;
+  model: string;
+  createdAt: string;
+}
+
+export interface AdminAiEvaluationsResponse {
+  summary: {
+    totalEvaluations: number;
+    writingEvaluations: number;
+    speakingEvaluations: number;
+    averageEstimatedBand: number;
+    completedCount: number;
+  };
+  evaluations: AdminAiEvaluationRecord[];
+}
+
+export interface SuperadminPaymentRecord {
+  id: string;
+  reference: string;
+  userName: string;
+  userEmail: string;
+  planCode: string;
+  planName: string;
+  amount: number;
+  currency: string;
+  provider: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface SuperadminPaymentsResponse {
+  summary: {
+    totalTransactions: number;
+    paidCount: number;
+    totalRevenueBdt: number;
+    gateways: Array<{ provider: string; status: string; currency: string }>;
+  };
+  transactions: SuperadminPaymentRecord[];
+}

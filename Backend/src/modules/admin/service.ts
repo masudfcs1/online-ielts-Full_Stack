@@ -693,6 +693,46 @@ export class AdminService {
   async updateSupportTicket(id: string, status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED') {
     return prisma.supportTicket.update({ where: { id }, data: { status } });
   }
+
+  async getAiEvaluations() {
+    const evaluations = await prisma.aIEvaluation.findMany({
+      include: {
+        user: { select: { name: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+
+    const scored = evaluations.filter((e) => e.overallEstimatedBand !== null);
+    const averageEstimatedBand = scored.length
+      ? Number(
+          (
+            scored.reduce((sum, e) => sum + Number(e.overallEstimatedBand ?? 0), 0) / scored.length
+          ).toFixed(1)
+        )
+      : 0;
+
+    return {
+      summary: {
+        totalEvaluations: evaluations.length,
+        writingEvaluations: evaluations.filter((e) => e.module === 'WRITING').length,
+        speakingEvaluations: evaluations.filter((e) => e.module === 'SPEAKING').length,
+        averageEstimatedBand,
+        completedCount: evaluations.filter((e) => e.status === 'COMPLETED').length,
+      },
+      evaluations: evaluations.map((e) => ({
+        id: e.id,
+        userName: e.user.name,
+        userEmail: e.user.email,
+        module: e.module,
+        overallEstimatedBand: e.overallEstimatedBand ? Number(e.overallEstimatedBand) : null,
+        status: e.status,
+        provider: e.provider ?? 'heuristic',
+        model: e.model ?? 'ielts-rubric-v1',
+        createdAt: e.createdAt,
+      })),
+    };
+  }
 }
 
 export const adminService = new AdminService();

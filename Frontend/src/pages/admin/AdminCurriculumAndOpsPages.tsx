@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import {
+  useGetAdminAiEvaluationsQuery,
+  useGetAdminReportsQuery,
+} from '@/services/api/dashboardApi';
+import {
   useGetGrammarLessonsQuery,
   useGetLearningLibraryQuery,
   useGetVocabularyQuery,
@@ -22,8 +26,24 @@ import {
   SAMPLE_SUBSCRIPTION_PLANS,
   SAMPLE_VOCABULARY,
 } from '@/fixtures/publicDemoData';
-import type { GrammarLesson, LearningLesson, SupportTicket, VocabularyItem } from '@/types/ielts.types';
-import { Badge, Button, Card, CardContent, CardHeader, EndpointStatusBanner } from '@/components/common';
+import type {
+  AdminAiEvaluationRecord,
+  GrammarLesson,
+  LearningLesson,
+  SupportTicket,
+  VocabularyItem,
+} from '@/types/ielts.types';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  EndpointStatusBanner,
+  ListRowsSkeleton,
+  PricingGridSkeleton,
+  StatsGridSkeleton,
+} from '@/components/common';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { SelectField, TextField, TextareaField } from '@/components/forms/FormFields';
 import { NativeSelect, NativeSelectOption } from '@/components/ui';
@@ -33,7 +53,13 @@ import { useToast } from '@/hooks/useToast';
 export function AdminGrammarManagementPage() {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetGrammarLessonsQuery();
+  const {
+    data,
+    error,
+    isLoading: loadingLessons,
+    isFetching: fetchingLessons,
+    refetch,
+  } = useGetGrammarLessonsQuery();
   const [saveLesson, { isLoading }] = useSaveGrammarLessonMutation();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Complex Sentences');
@@ -85,7 +111,12 @@ export function AdminGrammarManagementPage() {
           </Button>
         </CardContent>
       </Card>
-      <DataTable data={rows} columns={columns} rowKey={(r) => r.id} />
+      <DataTable
+        data={rows}
+        columns={columns}
+        rowKey={(r) => r.id}
+        isLoading={loadingLessons || fetchingLessons}
+      />
     </div>
   );
 }
@@ -93,7 +124,13 @@ export function AdminGrammarManagementPage() {
 export function AdminVocabularyManagementPage() {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetVocabularyQuery();
+  const {
+    data,
+    error,
+    isLoading: loadingVocab,
+    isFetching: fetchingVocab,
+    refetch,
+  } = useGetVocabularyQuery();
   const [saveWord, { isLoading }] = useSaveVocabularyWordMutation();
   const [word, setWord] = useState('');
   const [topic, setTopic] = useState('Environment');
@@ -142,7 +179,12 @@ export function AdminVocabularyManagementPage() {
           </Button>
         </CardContent>
       </Card>
-      <DataTable data={rows} columns={columns} rowKey={(r) => r.id} />
+      <DataTable
+        data={rows}
+        columns={columns}
+        rowKey={(r) => r.id}
+        isLoading={loadingVocab || fetchingVocab}
+      />
     </div>
   );
 }
@@ -150,7 +192,13 @@ export function AdminVocabularyManagementPage() {
 export function AdminLibraryAndVideoManagementPage({ videosOnly = false }: { videosOnly?: boolean }) {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetLearningLibraryQuery();
+  const {
+    data,
+    error,
+    isLoading: loadingLibrary,
+    isFetching: fetchingLibrary,
+    refetch,
+  } = useGetLearningLibraryQuery();
   const [saveLesson, { isLoading }] = useSaveLibraryLessonMutation();
   const [title, setTitle] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
@@ -210,12 +258,58 @@ export function AdminLibraryAndVideoManagementPage({ videosOnly = false }: { vid
           </Button>
         </CardContent>
       </Card>
-      <DataTable data={rows} columns={columns} rowKey={(r) => r.id} />
+      <DataTable
+        data={rows}
+        columns={columns}
+        rowKey={(r) => r.id}
+        isLoading={loadingLibrary || fetchingLibrary}
+      />
     </div>
   );
 }
 
 export function AdminAiEvaluationManagementPage() {
+  const { data, error, isLoading, isFetching, refetch } = useGetAdminAiEvaluationsQuery();
+  const summary = data?.data?.summary;
+  const rows = data?.data?.evaluations ?? [];
+
+  const columns: DataTableColumn<AdminAiEvaluationRecord>[] = [
+    {
+      key: 'userEmail',
+      header: 'Learner',
+      render: (r) => (
+        <div>
+          <p className="font-semibold text-slate-900">{r.userName}</p>
+          <p className="text-xs text-slate-500">{r.userEmail}</p>
+        </div>
+      ),
+    },
+    { key: 'module', header: 'Module', render: (r) => <Badge tone="brand">{r.module}</Badge> },
+    {
+      key: 'overallEstimatedBand',
+      header: 'Est. Band',
+      render: (r) => (
+        <span className="font-mono font-bold text-slate-900">
+          {r.overallEstimatedBand !== null ? r.overallEstimatedBand.toFixed(1) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'provider',
+      header: 'Provider / Model',
+      render: (r) => (
+        <span className="font-mono text-xs text-slate-600">
+          {r.provider} · {r.model}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (r) => <Badge tone={r.status === 'COMPLETED' ? 'mint' : 'neutral'}>{r.status}</Badge>,
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div>
@@ -226,9 +320,51 @@ export function AdminAiEvaluationManagementPage() {
       </div>
       <EndpointStatusBanner
         endpoint="GET /api/v1/admin/ai-evaluations"
-        error={{ status: 404, data: { message: 'GET /api/v1/admin/ai-evaluations not found' } }}
+        isLiveConnected={Boolean(data?.data)}
+        error={error}
+        onRetry={() => void refetch()}
         contractSummary="Returns AI Writing/Speaking grading queue, rubric weights, and quality audit metrics."
       />
+
+      {(isLoading || isFetching) && !summary ? (
+        <StatsGridSkeleton count={4} />
+      ) : summary ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-xs text-slate-500">Total AI Evaluations</p>
+              <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
+                {summary.totalEvaluations}
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-xs text-slate-500">Writing / Speaking Split</p>
+              <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
+                {summary.writingEvaluations} / {summary.speakingEvaluations}
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-xs text-slate-500">Avg Estimated Band</p>
+              <p className="text-2xl font-extrabold font-mono text-brand-700 mt-1">
+                {summary.averageEstimatedBand.toFixed(1)}
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <p className="text-xs text-slate-500">Completed Gradings</p>
+              <p className="text-2xl font-extrabold font-mono text-mint-700 mt-1">
+                {summary.completedCount}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
+
       <Card>
         <CardHeader><h2 className="text-sm font-bold text-slate-900">Cambridge Rubric Weighting</h2></CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -242,6 +378,15 @@ export function AdminAiEvaluationManagementPage() {
           </div>
         </CardContent>
       </Card>
+
+      <DataTable
+        data={rows}
+        columns={columns}
+        rowKey={(r) => r.id}
+        isLoading={isLoading || isFetching}
+        emptyTitle="No AI evaluations logged yet"
+        emptyDescription="Submitted Writing essays and Speaking recordings evaluated by AI will appear here."
+      />
     </div>
   );
 }
@@ -253,16 +398,45 @@ export function AdminOperationsHubPage({
 }) {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data: plansData, error: plansErr } = useGetSubscriptionPlansQuery(undefined, {
+  const {
+    data: plansData,
+    error: plansErr,
+    isLoading: loadingPlans,
+    isFetching: fetchingPlans,
+  } = useGetSubscriptionPlansQuery(undefined, {
     skip: section !== 'subscriptions',
   });
-  const { data: annData, error: annErr } = useGetAnnouncementsQuery(undefined, {
+  const {
+    data: annData,
+    error: annErr,
+    isLoading: loadingAnn,
+    isFetching: fetchingAnn,
+  } = useGetAnnouncementsQuery(undefined, {
     skip: section !== 'announcements',
   });
-  const { data: notifData, error: notifErr } = useGetNotificationsQuery(undefined, {
+  const {
+    data: reportsData,
+    error: reportsErr,
+    isLoading: loadingReports,
+    isFetching: fetchingReports,
+    refetch: refetchReports,
+  } = useGetAdminReportsQuery(undefined, {
+    skip: section !== 'reports',
+  });
+  const {
+    data: notifData,
+    error: notifErr,
+    isLoading: loadingNotifs,
+    isFetching: fetchingNotifs,
+  } = useGetNotificationsQuery(undefined, {
     skip: section !== 'notifications',
   });
-  const { data: ticketsData, error: ticketErr } = useGetSupportTicketsQuery(undefined, {
+  const {
+    data: ticketsData,
+    error: ticketErr,
+    isLoading: loadingTickets,
+    isFetching: fetchingTickets,
+  } = useGetSupportTicketsQuery(undefined, {
     skip: section !== 'support',
   });
   const [createAnn, { isLoading: savingAnn }] = useCreateAnnouncementMutation();
@@ -282,17 +456,21 @@ export function AdminOperationsHubPage({
           samplePreviewEnabled={previewSample}
           onToggleSamplePreview={() => setPreviewSample((p) => !p)}
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {plans.map((p) => (
-            <Card key={p.id}>
-              <CardContent className="p-4 space-y-2">
-                <h2 className="font-bold text-slate-900">{p.name}</h2>
-                <p className="font-mono text-lg font-extrabold">৳{p.priceBdt} / ${p.priceUsd}</p>
-                <Badge tone="mint">{p.isActive ? 'Active Tier' : 'Disabled'}</Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {(loadingPlans || fetchingPlans) && plans.length === 0 ? (
+          <PricingGridSkeleton count={4} />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {plans.map((p) => (
+              <Card key={p.id}>
+                <CardContent className="p-4 space-y-2">
+                  <h2 className="font-bold text-slate-900">{p.name}</h2>
+                  <p className="font-mono text-lg font-extrabold">৳{p.priceBdt} / ${p.priceUsd}</p>
+                  <Badge tone="mint">{p.isActive ? 'Active Tier' : 'Disabled'}</Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -330,11 +508,23 @@ export function AdminOperationsHubPage({
             </Button>
           </CardContent>
         </Card>
-        <div className="space-y-2">
-          {rows.map((a) => (
-            <Card key={a.id}><CardContent className="p-4"><p className="font-bold text-sm">{a.title}</p><p className="text-xs text-slate-600">{a.message}</p></CardContent></Card>
-          ))}
-        </div>
+        {(loadingAnn || fetchingAnn) && rows.length === 0 ? (
+          <ListRowsSkeleton rows={3} />
+        ) : (
+          <div className="space-y-2">
+            {rows.map((a) => (
+              <Card key={a.id}>
+                <CardContent className="p-4 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-bold text-sm">{a.title}</p>
+                    <Badge tone="brand">{a.severity}</Badge>
+                  </div>
+                  <p className="text-xs text-slate-600">{a.message}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -373,30 +563,93 @@ export function AdminOperationsHubPage({
       <div className="space-y-6">
         <h1 className="text-2xl font-extrabold text-slate-900">Support Ticket Management</h1>
         <EndpointStatusBanner endpoint="GET / PATCH /api/v1/admin/support/tickets" isLiveConnected={Boolean(ticketsData?.data)} error={ticketErr} />
-        <DataTable data={ticketsData?.data || []} columns={cols} rowKey={(r) => r.id} />
+        <DataTable
+          data={ticketsData?.data || []}
+          columns={cols}
+          rowKey={(r) => r.id}
+          isLoading={loadingTickets || fetchingTickets}
+        />
       </div>
     );
   }
 
+  if (section === 'reports') {
+    const rep = reportsData?.data;
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">Admin Reports &amp; Analytics</h1>
+          <p className="text-sm text-slate-600">
+            Live operational telemetry across learner registrations, mock completions, and AI-evaluated submissions.
+          </p>
+        </div>
+        <EndpointStatusBanner
+          endpoint="GET /api/v1/admin/reports"
+          isLiveConnected={Boolean(rep)}
+          error={reportsErr}
+          onRetry={() => void refetchReports()}
+        />
+        {(loadingReports || fetchingReports) && !rep ? (
+          <StatsGridSkeleton count={8} />
+        ) : rep ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { label: 'Total Users', value: rep.totalUsers },
+              { label: 'Active Users', value: rep.activeUsers },
+              { label: 'New Users (30d)', value: rep.newRegistrations30d },
+              { label: 'Active Subscriptions', value: rep.activeSubscriptions },
+              { label: 'Total Test Attempts', value: rep.totalAttempts },
+              { label: 'Completed Mocks', value: rep.completedMockTests },
+              { label: 'Reading / Listening', value: `${rep.readingAttempts} / ${rep.listeningAttempts}` },
+              { label: 'Writing / Speaking', value: `${rep.writingSubmissions} / ${rep.speakingSubmissions}` },
+            ].map((item) => (
+              <Card key={item.label}>
+                <CardContent className="p-4">
+                  <p className="text-xs text-slate-500">{item.label}</p>
+                  <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">{item.value}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  const notifications = notifData?.data ?? [];
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-slate-900">
-        {section === 'reports' ? 'Admin Reports & Analytics' : 'Admin Notifications'}
-      </h1>
+      <h1 className="text-2xl font-extrabold text-slate-900">Admin Notifications</h1>
       <EndpointStatusBanner
-        endpoint={section === 'reports' ? 'GET /api/v1/admin/reports' : 'GET /api/v1/notifications'}
+        endpoint="GET /api/v1/notifications"
         isLiveConnected={Boolean(notifData?.data)}
-        error={
-          section === 'reports'
-            ? { status: 404, data: { message: 'GET /api/v1/admin/reports not found' } }
-            : notifErr
-        }
+        error={notifErr}
       />
-      <Card>
-        <CardContent className="p-8 text-center text-xs text-slate-500">
-          Operational metrics and administrative alerts render here directly from backend telemetry.
-        </CardContent>
-      </Card>
+      {(loadingNotifs || fetchingNotifs) && notifications.length === 0 ? (
+        <ListRowsSkeleton rows={3} />
+      ) : (
+        <div className="space-y-2.5">
+          {notifications.length === 0 ? (
+            <Card>
+              <CardContent className="p-6 text-xs text-slate-500 text-center">
+                No system notifications returned from server.
+              </CardContent>
+            </Card>
+          ) : (
+            notifications.map((n) => (
+              <Card key={n.id}>
+                <CardContent className="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-bold text-sm text-slate-900">{n.title}</p>
+                    <p className="text-xs text-slate-600">{n.body}</p>
+                  </div>
+                  <Badge tone={n.isRead ? 'neutral' : 'brand'}>{n.type}</Badge>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      )}
     </div>
   );
 }

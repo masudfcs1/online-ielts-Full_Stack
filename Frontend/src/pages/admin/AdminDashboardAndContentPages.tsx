@@ -34,10 +34,12 @@ import {
   Button,
   Card,
   CardContent,
+  CardGridSkeleton,
   CardHeader,
   ConfirmDialog,
   EndpointStatusBanner,
   Modal,
+  StatsGridSkeleton,
 } from '@/components/common';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { DynamicQuestionBuilder } from '@/components/questions/DynamicQuestionBuilder';
@@ -46,11 +48,18 @@ import { normalizeApiError } from '@/utils/apiError';
 import { useToast } from '@/hooks/useToast';
 
 export function AdminDashboardPage() {
-  const { data: usersData } = useGetUsersQuery({ page: 1, limit: 5 });
-  const { data: analyticsData, error, refetch } = useGetAdminDashboardAnalyticsQuery();
+  const { data: usersData, isLoading: loadingUsers } = useGetUsersQuery({ page: 1, limit: 5 });
+  const {
+    data: analyticsData,
+    error,
+    isLoading: loadingStats,
+    isFetching: fetchingStats,
+    refetch,
+  } = useGetAdminDashboardAnalyticsQuery();
 
   const stats = analyticsData?.data;
   const totalUsersLive = usersData?.meta?.total ?? stats?.totalUsers;
+  const showKpiSkeleton = (loadingStats || fetchingStats || loadingUsers) && !stats && !usersData;
 
   return (
     <div className="space-y-6">
@@ -82,25 +91,52 @@ export function AdminDashboardPage() {
         onRetry={() => void refetch()}
       />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { label: 'Registered Users (Live DB)', value: totalUsersLive ?? '—' },
-          { label: 'Active Users', value: stats?.activeUsers ?? '—' },
-          { label: 'Total Test Attempts', value: stats?.totalAttempts ?? '—' },
-          { label: 'Completed Mock Exams', value: stats?.completedMockTests ?? '—' },
-          { label: 'Reading Activity', value: stats?.readingAttempts ?? '—' },
-          { label: 'Listening Activity', value: stats?.listeningAttempts ?? '—' },
-          { label: 'Writing Submissions', value: stats?.writingSubmissions ?? '—' },
-          { label: 'Published Tests', value: stats?.publishedTests ?? '—' },
-        ].map((kpi) => (
-          <Card key={kpi.label}>
-            <CardContent className="p-4">
-              <p className="text-xs text-slate-500">{kpi.label}</p>
-              <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">{kpi.value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {showKpiSkeleton ? (
+        <StatsGridSkeleton count={8} />
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: 'Registered Users (Live DB)', value: totalUsersLive ?? '—' },
+            { label: 'Active Users', value: stats?.activeUsers ?? '—' },
+            { label: 'New Users (30d)', value: stats?.newRegistrations30d ?? '—' },
+            { label: 'Active Subscriptions', value: stats?.activeSubscriptions ?? '—' },
+            { label: 'Total Test Attempts', value: stats?.totalAttempts ?? '—' },
+            { label: 'Completed Mock Exams', value: stats?.completedMockTests ?? '—' },
+            { label: 'Reading / Listening', value: stats ? `${stats.readingAttempts} / ${stats.listeningAttempts}` : '—' },
+            { label: 'Writing / Speaking', value: stats ? `${stats.writingSubmissions} / ${stats.speakingSubmissions}` : '—' },
+          ].map((kpi) => (
+            <Card key={kpi.label}>
+              <CardContent className="p-4">
+                <p className="text-xs text-slate-500">{kpi.label}</p>
+                <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">{kpi.value}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {usersData?.data && usersData.data.length > 0 && (
+        <Card>
+          <CardHeader className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900">Recently Registered Learners &amp; Staff</h2>
+            <Badge tone="neutral">{usersData.meta?.total ?? usersData.data.length} total</Badge>
+          </CardHeader>
+          <CardContent className="divide-y divide-slate-100 p-0">
+            {usersData.data.map((u) => (
+              <div key={u.id} className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <p className="font-semibold text-slate-900">{u.name}</p>
+                  <p className="text-slate-500">{u.email}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge tone="brand">{u.role}</Badge>
+                  <Badge tone={u.status === 'ACTIVE' ? 'mint' : 'neutral'}>{u.status}</Badge>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -371,7 +407,13 @@ export function AdminContentManagementPage({
 export function AdminWritingManagementPage() {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetWritingPromptsQuery();
+  const {
+    data,
+    error,
+    isLoading: loadingPrompts,
+    isFetching: fetchingPrompts,
+    refetch,
+  } = useGetWritingPromptsQuery();
   const [createPrompt, { isLoading: saving }] = useCreateWritingPromptMutation();
   const [saveModel] = useSaveModelAnswerMutation();
 
@@ -454,23 +496,27 @@ export function AdminWritingManagementPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {prompts.map((p) => (
-          <Card key={p.id}>
-            <CardContent className="p-4 space-y-2">
-              <div className="flex justify-between items-center">
-                <Badge tone="brand">{p.taskType}</Badge>
-                <Badge tone="neutral">{p.track}</Badge>
-              </div>
-              <h3 className="font-bold text-sm text-slate-900">{p.title}</h3>
-              <p className="text-xs text-slate-600 line-clamp-3">{p.prompt}</p>
-              <Button size="sm" variant="outline" onClick={() => setModelModalPromptId(p.id)}>
-                Add / Update Model Answer
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {(loadingPrompts || fetchingPrompts) && prompts.length === 0 ? (
+        <CardGridSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {prompts.map((p) => (
+            <Card key={p.id}>
+              <CardContent className="p-4 space-y-2">
+                <div className="flex justify-between items-center">
+                  <Badge tone="brand">{p.taskType}</Badge>
+                  <Badge tone="neutral">{p.track}</Badge>
+                </div>
+                <h3 className="font-bold text-sm text-slate-900">{p.title}</h3>
+                <p className="text-xs text-slate-600 line-clamp-3">{p.prompt}</p>
+                <Button size="sm" variant="outline" onClick={() => setModelModalPromptId(p.id)}>
+                  Add / Update Model Answer
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <Modal
         open={Boolean(modelModalPromptId)}
@@ -512,7 +558,13 @@ export function AdminWritingManagementPage() {
 export function AdminSpeakingManagementPage() {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetSpeakingTopicsQuery();
+  const {
+    data,
+    error,
+    isLoading: loadingTopics,
+    isFetching: fetchingTopics,
+    refetch,
+  } = useGetSpeakingTopicsQuery();
   const [createTopic, { isLoading }] = useCreateSpeakingTopicMutation();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Education & Technology');
@@ -562,17 +614,21 @@ export function AdminSpeakingManagementPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {topics.map((t) => (
-          <Card key={t.id}>
-            <CardContent className="p-4 space-y-2">
-              <Badge tone="brand">{t.category}</Badge>
-              <h3 className="font-bold text-slate-900 text-sm">{t.title}</h3>
-              <p className="text-xs text-slate-500">{t.parts.length} speaking parts configured</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {(loadingTopics || fetchingTopics) && topics.length === 0 ? (
+        <CardGridSkeleton count={4} showFooter={false} />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {topics.map((t) => (
+            <Card key={t.id}>
+              <CardContent className="p-4 space-y-2">
+                <Badge tone="brand">{t.category}</Badge>
+                <h3 className="font-bold text-slate-900 text-sm">{t.title}</h3>
+                <p className="text-xs text-slate-500">{t.parts.length} speaking parts configured</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -580,7 +636,13 @@ export function AdminSpeakingManagementPage() {
 export function AdminCategoriesAndTracksPage({ mode }: { mode: 'categories' | 'tracks' }) {
   const toast = useToast();
   const [previewSample, setPreviewSample] = useState(false);
-  const { data, error, refetch } = useGetCategoriesQuery();
+  const {
+    data,
+    error,
+    isLoading: loadingCategories,
+    isFetching: fetchingCategories,
+    refetch,
+  } = useGetCategoriesQuery();
   const [createCategory, { isLoading }] = useCreateCategoryMutation();
   const [deleteCategory] = useDeleteCategoryMutation();
   const [name, setName] = useState('');
@@ -678,7 +740,12 @@ export function AdminCategoriesAndTracksPage({ mode }: { mode: 'categories' | 't
         </CardContent>
       </Card>
 
-      <DataTable data={categories} columns={columns} rowKey={(c) => c.id} />
+      <DataTable
+        data={categories}
+        columns={columns}
+        rowKey={(c) => c.id}
+        isLoading={loadingCategories || fetchingCategories}
+      />
     </div>
   );
 }
