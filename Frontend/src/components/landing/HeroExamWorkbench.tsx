@@ -29,12 +29,7 @@ export function HeroExamWorkbench() {
 
   return (
     <div className="relative max-w-5xl mx-auto">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-x-6 -top-6 -bottom-10 rounded-[36px] bg-gradient-to-b from-primary/15 via-mint-500/10 to-transparent blur-2xl pointer-events-none"
-      />
-
-      <Card className="relative overflow-hidden rounded-2xl border border-border/90 ring-1 ring-slate-950/5 bg-card shadow-[0_38px_100px_-24px_rgba(15,23,42,0.24)]">
+      <Card className="relative overflow-hidden rounded-2xl border border-border/90 ring-1 ring-slate-950/5 bg-card shadow-[0_24px_60px_-18px_rgba(15,23,42,0.22)]">
         {/* Top Application Window Chrome */}
         <div className="px-4 sm:px-6 py-3 bg-[#090F1E] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

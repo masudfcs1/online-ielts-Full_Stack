@@ -11,6 +11,8 @@ import { baseApi } from '@/services/api/baseApi';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { AudioPlayer } from '@/components/exam/AudioPlayer';
 import { BrandLogo, BrandMark } from '@/components/common';
+import { Hero3DStage } from '@/components/landing/Hero3DStage';
+import { HeroExamWorkbench } from '@/components/landing/HeroExamWorkbench';
 import { ExamWorkspaceShell } from '@/components/exam/ExamWorkspaceShell';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { DEMO_READING_TEST } from '@/fixtures/publicDemoData';
@@ -186,5 +188,24 @@ describe('shadcn/ui interactive components & controls', () => {
     const svg = screen.getByTestId('standalone-mark');
     expect(svg.tagName.toLowerCase()).toBe('svg');
     expect(svg.querySelectorAll('path').length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('renders Hero3DStage with layered depth badges and interactive workbench tabs', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Hero3DStage>
+          <HeroExamWorkbench />
+        </Hero3DStage>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Band 8.0 Target')).toBeInTheDocument();
+    expect(screen.getByText('+1.0 Score Jump')).toBeInTheDocument();
+    expect(screen.getAllByText('Speaking Studio').length).toBeGreaterThanOrEqual(1);
+
+    await user.hover(screen.getByText('Band 8.0 Target'));
+    await user.click(screen.getByRole('tab', { name: /AI Writing Grader/i }));
+    expect(screen.getByText(/Inline Candidate Draft vs AI Upgrade/i)).toBeInTheDocument();
   });
 });

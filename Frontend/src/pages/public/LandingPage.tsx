@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -37,6 +38,7 @@ import {
   Separator,
   Slider,
 } from '@/components/ui';
+import { Hero3DStage } from '@/components/landing/Hero3DStage';
 import { HeroExamWorkbench } from '@/components/landing/HeroExamWorkbench';
 import { ModuleExplorer } from '@/components/landing/ModuleExplorer';
 import { BandTrajectoryCard } from '@/components/landing/LandingVisualBento';
@@ -142,6 +144,7 @@ const TESTIMONIALS = [
 export function LandingPage() {
   const dispatch = useAppDispatch();
   const currency = useAppSelector((state) => state.ui.currency);
+  const prefersReducedMotion = useReducedMotion();
   const [modeTab, setModeTab] = useState<'PRACTICE' | 'EXAM'>('PRACTICE');
   const [trackTab, setTrackTab] = useState<'ACADEMIC' | 'GENERAL'>('ACADEMIC');
   const [studyTargetBand, setStudyTargetBand] = useState(7.5);
@@ -162,7 +165,13 @@ export function LandingPage() {
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-          <div className="max-w-3xl mx-auto text-center space-y-5 sm:space-y-6">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14, rotateX: 6 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformPerspective: 1000 }}
+            className="max-w-3xl mx-auto text-center space-y-5 sm:space-y-6"
+          >
             <Link
               to="/demo/mock-test"
               className="group inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/95 backdrop-blur pl-2 pr-3.5 py-1 text-[11px] sm:text-xs font-semibold text-foreground/85 shadow-soft hover:border-primary/40 transition-all"
@@ -243,9 +252,11 @@ export function LandingPage() {
                 <CheckCircle2 className="h-3.5 w-3.5 text-mint-600" /> Zero auto-renewal
               </span>
             </div>
-          </div>
+          </motion.div>
 
-          <HeroExamWorkbench />
+          <Hero3DStage>
+            <HeroExamWorkbench />
+          </Hero3DStage>
         </div>
       </section>
 
