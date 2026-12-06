@@ -89,9 +89,9 @@ export function ModuleExplorer() {
             <TabsTrigger
               key={mod.id}
               value={mod.id}
-              className="group w-full h-auto justify-start items-start text-left p-4 sm:p-5 rounded-2xl border border-border/80 bg-card/85 shadow-none transition-all data-[state=active]:bg-card data-[state=active]:border-primary/50 data-[state=active]:ring-1 data-[state=active]:ring-primary/20 data-[state=active]:shadow-[0_14px_34px_-14px_rgba(37,99,235,0.22)] flex gap-3.5 whitespace-normal"
+              className="group w-full h-auto justify-start items-start text-left p-4 sm:p-5 rounded-xl border border-slate-200 bg-white shadow-none transition-colors data-[state=active]:bg-white data-[state=active]:border-brand-700 data-[state=active]:ring-1 data-[state=active]:ring-brand-700/20 flex gap-3.5 whitespace-normal hover:bg-slate-50/70"
             >
-              <div className="h-10 w-10 rounded-xl bg-muted text-primary group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground transition-colors flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-lg bg-slate-100 text-brand-700 group-data-[state=active]:bg-brand-700 group-data-[state=active]:text-white transition-colors flex items-center justify-center shrink-0">
                 <Icon className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
@@ -119,22 +119,22 @@ export function ModuleExplorer() {
               value={mod.id}
               className="m-0 w-full h-full data-[state=active]:flex data-[state=inactive]:hidden"
             >
-              <Card className="w-full h-full flex flex-col justify-between shadow-card border-border/80">
-                <CardHeader className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60">
+              <Card className="w-full h-full rounded-xl flex flex-col justify-between shadow-none border-slate-200 bg-white">
+                <CardHeader className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200">
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <div className="h-11 w-11 rounded-xl bg-slate-950 text-white flex items-center justify-center shrink-0">
-                      <Icon className="h-5 w-5 text-mint-400" />
+                    <div className="h-10 w-10 rounded-lg bg-slate-100 border border-slate-200 text-brand-700 flex items-center justify-center shrink-0">
+                      <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-primary font-semibold block">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-brand-700 font-semibold block">
                         {mod.metaLabel}
                       </span>
-                      <CardTitle className="text-lg sm:text-xl font-bold mt-0.5 leading-snug">
+                      <CardTitle className="text-lg sm:text-xl font-bold mt-0.5 leading-snug text-slate-900">
                         {mod.previewTitle}
                       </CardTitle>
                     </div>
                   </div>
-                  <Button asChild size="sm" className="w-full sm:w-auto shrink-0">
+                  <Button asChild size="sm" className="w-full sm:w-auto rounded-lg shrink-0">
                     <Link to={mod.to}>
                       Launch Demo <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -151,7 +151,7 @@ export function ModuleExplorer() {
                     ))}
                   </ul>
 
-                  <Card className="bg-muted/40 border-border/80 shadow-none p-4 space-y-2.5">
+                  <Card className="rounded-lg bg-slate-50/80 border-slate-200 shadow-none p-4 space-y-2.5">
                     {mod.id === 'reading' && (
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground">

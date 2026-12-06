@@ -17,13 +17,13 @@ export function BandTrajectoryCard() {
   ];
 
   return (
-    <Card className="shadow-card border-border/80 flex flex-col justify-between h-full">
+    <Card className="rounded-xl bg-white border-slate-200 shadow-none flex flex-col justify-between h-full">
       <CardHeader className="flex flex-row items-start justify-between gap-3 pb-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-semibold text-primary">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-semibold text-brand-700">
             <TrendingUp className="h-3.5 w-3.5" /> Diagnostic Trajectory
           </span>
-          <CardTitle className="text-xl font-extrabold mt-1">
+          <CardTitle className="text-xl font-bold text-slate-900 mt-1">
             Band Progression &amp; Weak Drills
           </CardTitle>
         </div>
@@ -35,7 +35,7 @@ export function BandTrajectoryCard() {
       </CardHeader>
 
       <CardContent className="space-y-6">
-        <div className="rounded-xl bg-muted/40 border border-border/70 p-4">
+        <div className="rounded-lg bg-slate-50/80 border border-slate-200 p-4">
           <svg viewBox="0 0 320 132" className="w-full h-32 overflow-visible" aria-hidden="true">
             <defs>
               <linearGradient id="bandFill" x1="0" y1="0" x2="0" y2="1">
