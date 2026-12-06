@@ -30,14 +30,14 @@ export function PublicLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-[0_1px_8px_rgba(15,23,42,0.025)] backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link to="/" aria-label="ScholarBand IELTS Home" className="shrink-0">
             <BrandLogo showSubtext />
           </Link>
 
           <nav
-            className="hidden lg:flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/75 px-2 py-1"
+            className="hidden lg:flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/80 px-2 py-1"
             aria-label="Main navigation"
           >
             {navLinks.map((item) =>
@@ -45,7 +45,7 @@ export function PublicLayout() {
                 <a
                   key={item.label}
                   href={item.to}
-                  className="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-slate-600 hover:text-slate-950 hover:bg-white transition-all"
+                  className="rounded-full px-3.5 py-1.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
                 >
                   {item.label}
                 </a>
@@ -107,57 +107,63 @@ export function PublicLayout() {
             size="icon"
             variant="ghost"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="public-mobile-navigation"
             className="lg:hidden text-muted-foreground"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
 
-        {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
+        <div
+          id="public-mobile-navigation"
+          hidden={!mobileOpen}
+          className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 shadow-[0_16px_24px_-18px_rgba(15,23,42,0.35)]"
+        >
+          <nav aria-label="Mobile navigation" className="space-y-1">
             {navLinks.map((item) => (
               <a
                 key={item.label}
                 href={item.to}
                 onClick={() => setMobileOpen(false)}
-                className="block py-1.5 text-sm font-medium text-slate-700"
+                className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
               >
                 {item.label}
               </a>
             ))}
-            <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
-              {user ? (
-                <>
-                  <Link to={getHomeRouteForRole(user.role)} onClick={() => setMobileOpen(false)}>
-                    <Button className="w-full">Open Dashboard</Button>
-                  </Link>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
-                    isLoading={loggingOut}
-                    onClick={() => void handleLogout()}
-                    leftIcon={<LogOut className="h-4 w-4" />}
-                  >
-                    Sign Out
+          </nav>
+          <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
+            {user ? (
+              <>
+                <Link to={getHomeRouteForRole(user.role)} onClick={() => setMobileOpen(false)}>
+                  <Button className="w-full">Open Dashboard</Button>
+                </Link>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                  isLoading={loggingOut}
+                  onClick={() => void handleLogout()}
+                  leftIcon={<LogOut className="h-4 w-4" />}
+                >
+                  Sign Out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setMobileOpen(false)}>
+                  <Button variant="outline" className="w-full">
+                    Sign In
                   </Button>
-                </>
-              ) : (
-                <>
-                  <Link to="/login" onClick={() => setMobileOpen(false)}>
-                    <Button variant="outline" className="w-full">
-                      Sign In
-                    </Button>
-                  </Link>
-                  <Link to="/register" onClick={() => setMobileOpen(false)}>
-                    <Button className="w-full">Start Free Practice</Button>
-                  </Link>
-                </>
-              )}
-            </div>
+                </Link>
+                <Link to="/register" onClick={() => setMobileOpen(false)}>
+                  <Button className="w-full">Start Free Practice</Button>
+                </Link>
+              </>
+            )}
           </div>
-        )}
+        </div>
       </header>
 
       <main className="flex-1">

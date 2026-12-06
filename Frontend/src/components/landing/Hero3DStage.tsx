@@ -30,8 +30,8 @@ export function Hero3DStage({ children }: Hero3DStageProps) {
   const smoothX = useSpring(rawX, springConfig);
   const smoothY = useSpring(rawY, springConfig);
 
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [5.5, -5.5]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-5.5, 5.5]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [3.5, -3.5]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-3.5, 3.5]);
   const specularBg = useMotionTemplate`radial-gradient(520px circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.22), transparent 60%)`;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -90,7 +90,7 @@ export function Hero3DStage({ children }: Hero3DStageProps) {
           )}
         </div>
 
-        {/* Layer 2a: Top-Right 3D Floating Target Band Card */}
+        {/* Layer 2a: Study plan callout */}
         <motion.div
           style={{ transform: 'translateZ(58px)' }}
           animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
@@ -105,8 +105,8 @@ export function Hero3DStage({ children }: Hero3DStageProps) {
             <TrendingUp className="h-4 w-4" />
           </div>
           <div className="leading-tight">
-            <p className="text-[11px] font-semibold text-slate-900">Band 8.0 Target</p>
-            <p className="font-mono text-[10px] font-bold text-emerald-700">+1.0 Score Jump</p>
+            <p className="text-[11px] font-semibold text-slate-900">Study goal</p>
+            <p className="font-mono text-[10px] font-bold text-emerald-700">Weekly plan</p>
           </div>
         </motion.div>
 
@@ -126,9 +126,9 @@ export function Hero3DStage({ children }: Hero3DStageProps) {
           </div>
           <div className="space-y-1 leading-tight">
             <div className="flex items-center gap-2">
-              <p className="text-[11px] font-semibold text-slate-900">Speaking Studio</p>
+              <p className="text-[11px] font-semibold text-slate-900">Speaking feedback</p>
               <span className="inline-flex items-center gap-0.5 font-mono text-[10px] font-bold text-brand-700">
-                <Award className="h-3 w-3" /> 8.0
+                <Award className="h-3 w-3" /> Sample · 8.0
               </span>
             </div>
             <div className="flex items-end gap-0.5 h-2.5" aria-hidden="true">
