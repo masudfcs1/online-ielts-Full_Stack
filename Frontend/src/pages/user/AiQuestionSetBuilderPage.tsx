@@ -11,6 +11,7 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
+  Wand2,
 } from 'lucide-react';
 import type {
   AiQuestionSetChatMessage,
@@ -233,6 +234,43 @@ export function AiQuestionSetBuilderPage() {
       toast.success('Saved to Test Library', 'Generated set saved as a DRAFT test.');
     } catch (err) {
       toast.error('Save failed', normalizeApiError(err).message);
+    }
+  };
+
+  const handleAutoFillCurrentPage = () => {
+    if (!currentSection) return;
+
+    if (currentSection.questionGroups && currentSection.questionGroups.length > 0) {
+      const filled: Record<string, TestAttemptAnswer> = {};
+      for (const group of currentSection.questionGroups) {
+        for (const q of group.questions ?? []) {
+          const val = q.correctAnswers?.[0] || q.options?.[0]?.label || 'Sample answer';
+          filled[q.id] = {
+            questionId: q.id,
+            value: val,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+      }
+      setAnswers((prev) => ({ ...prev, ...filled }));
+    }
+
+    if (currentSection.skill === 'WRITING') {
+      setWritingDrafts((prev) => ({
+        ...prev,
+        [currentSection.id]:
+          currentSection.modelAnswer ||
+          'Urban authorities should invest in sustainable infrastructure to balance economic growth and environmental resilience.',
+      }));
+    }
+
+    if (currentSection.skill === 'SPEAKING' && currentSection.speakingParts) {
+      const filledSpeaking: Record<string, string> = {};
+      for (const part of currentSection.speakingParts) {
+        filledSpeaking[`${currentSection.id}-part-${part.part}`] =
+          part.sampleAnswer || 'In my experience, this topic has shaped how people live and study.';
+      }
+      setSpeakingDrafts((prev) => ({ ...prev, ...filledSpeaking }));
     }
   };
 
@@ -468,9 +506,21 @@ export function AiQuestionSetBuilderPage() {
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-lg font-bold text-slate-900">{currentSection.title}</h2>
-                    <Badge variant="brand" className="font-mono text-xs">
-                      {currentSection.skill}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={handleAutoFillCurrentPage}
+                        className="h-7 px-2.5 text-xs rounded-md"
+                      >
+                        <Wand2 className="h-3.5 w-3.5" />
+                        Auto-Fill Page
+                      </Button>
+                      <Badge variant="brand" className="font-mono text-xs">
+                        {currentSection.skill}
+                      </Badge>
+                    </div>
                   </div>
                   {currentSection.instructions && (
                     <p className="text-xs text-slate-600">{currentSection.instructions}</p>

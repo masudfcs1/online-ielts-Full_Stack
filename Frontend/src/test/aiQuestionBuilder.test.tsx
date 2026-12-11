@@ -130,6 +130,11 @@ describe('AiQuestionSetBuilderPage', () => {
     expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
     expect(screen.getByText(/Should cities subsidize indoor vertical farming\?/i)).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: /Auto-Fill Page/i }));
+    expect(
+      screen.getByPlaceholderText(/Write your IELTS essay response here/i)
+    ).toHaveValue('Urban authorities should invest in vertical farming infrastructure...');
+
     await user.click(screen.getByRole('button', { name: /Send Answer/i }));
     expect(screen.getByText('Band 8.5 Model Answer')).toBeInTheDocument();
   });

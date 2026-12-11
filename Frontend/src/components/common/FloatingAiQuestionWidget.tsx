@@ -10,6 +10,7 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
+  Wand2,
   X,
 } from 'lucide-react';
 import type {
@@ -192,6 +193,43 @@ export function FloatingAiQuestionWidget() {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
     setIsSpeakingAudio(true);
+  };
+
+  const handleAutoFillCurrentPage = () => {
+    if (!currentSection) return;
+
+    if (currentSection.questionGroups && currentSection.questionGroups.length > 0) {
+      const filled: Record<string, TestAttemptAnswer> = {};
+      for (const group of currentSection.questionGroups) {
+        for (const q of group.questions ?? []) {
+          const val = q.correctAnswers?.[0] || q.options?.[0]?.label || 'Sample answer';
+          filled[q.id] = {
+            questionId: q.id,
+            value: val,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+      }
+      setAnswers((prev) => ({ ...prev, ...filled }));
+    }
+
+    if (currentSection.skill === 'WRITING') {
+      setWritingDrafts((prev) => ({
+        ...prev,
+        [currentSection.id]:
+          currentSection.modelAnswer ||
+          'Urban authorities should invest in sustainable infrastructure to balance economic growth and environmental resilience.',
+      }));
+    }
+
+    if (currentSection.skill === 'SPEAKING' && currentSection.speakingParts) {
+      const filledSpeaking: Record<string, string> = {};
+      for (const part of currentSection.speakingParts) {
+        filledSpeaking[`${currentSection.id}-p-${part.part}`] =
+          part.sampleAnswer || 'In my experience, this topic has shaped how people live and study.';
+      }
+      setSpeakingDrafts((prev) => ({ ...prev, ...filledSpeaking }));
+    }
   };
 
   return (
@@ -401,9 +439,21 @@ export function FloatingAiQuestionWidget() {
 
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-slate-900">{currentSection.title}</h3>
-                  <Badge variant="brand" className="font-mono text-[10px]">
-                    {currentSection.skill}
-                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={handleAutoFillCurrentPage}
+                      className="h-7 px-2.5 text-[11px] rounded-md"
+                    >
+                      <Wand2 className="h-3 w-3" />
+                      Auto-Fill Page
+                    </Button>
+                    <Badge variant="brand" className="font-mono text-[10px]">
+                      {currentSection.skill}
+                    </Badge>
+                  </div>
                 </div>
 
                 {/* Reading Passage */}
