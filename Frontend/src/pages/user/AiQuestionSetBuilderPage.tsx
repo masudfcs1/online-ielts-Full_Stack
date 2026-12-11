@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Bot,
   CheckCircle2,
@@ -75,6 +75,7 @@ export function AiQuestionSetBuilderPage() {
   const [track, setTrack] = useState<Exclude<IeltsTrack, 'BOTH'>>('ACADEMIC');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('INTERMEDIATE');
   const [input, setInput] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const [lastTopic, setLastTopic] = useState('');
   const [messages, setMessages] = useState<AiQuestionSetChatMessage[]>([]);
   const [generatedSet, setGeneratedSet] = useState<GeneratedQuestionSetPayload | null>(null);
@@ -312,10 +313,11 @@ export function AiQuestionSetBuilderPage() {
                   key={item.label}
                   type="button"
                   size="sm"
-                  variant="secondary"
+                  variant={input === item.topic ? 'default' : 'secondary'}
                   onClick={() => {
                     setSkill(item.skill);
-                    void handleGenerate(item.topic, item.skill);
+                    setInput(item.topic);
+                    inputRef.current?.focus();
                   }}
                   className="h-auto py-1 px-2.5 text-[11px] font-medium rounded-md"
                 >
@@ -358,6 +360,7 @@ export function AiQuestionSetBuilderPage() {
               className="flex flex-col sm:flex-row gap-2"
             >
               <Input
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
