@@ -71,6 +71,13 @@ export interface SpeakingAiResponse {
 const OFFICIAL_DISCLAIMER =
   'Illustrative AI estimate aligned with Cambridge IELTS public band descriptors. Not an official IELTS score.';
 
+const DEFAULT_GEMINI_MODELS: string[] = [
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+];
+
 export class AiProviderService {
   getGeminiKeys(): string[] {
     const raw = [
@@ -82,13 +89,23 @@ export class AiProviderService {
     return Array.from(new Set(raw));
   }
 
+  getGeminiModels(): string[] {
+    const raw = [
+      ...(env.AI_MODEL ? [env.AI_MODEL] : []),
+      ...DEFAULT_GEMINI_MODELS,
+    ]
+      .map((m) => m.trim())
+      .filter(Boolean);
+    return Array.from(new Set(raw));
+  }
+
   isConfigured(): boolean {
     return Boolean(this.getGeminiKeys().length > 0 || env.OPENAI_API_KEY);
   }
 
   getActiveProviderName(): { provider: string; model: string } | null {
     if (this.getGeminiKeys().length > 0) {
-      return { provider: 'gemini', model: env.AI_MODEL || 'gemini-2.5-flash' };
+      return { provider: 'gemini', model: this.getGeminiModels()[0] || 'gemini-flash-latest' };
     }
     if (env.OPENAI_API_KEY) {
       return { provider: 'openai', model: env.AI_MODEL || 'gpt-4o-mini' };
@@ -99,38 +116,41 @@ export class AiProviderService {
   private async callJsonCompletion<T>(systemPrompt: string, userPrompt: string): Promise<T> {
     const geminiKeys = this.getGeminiKeys();
     if (geminiKeys.length > 0) {
-      const model = env.AI_MODEL || 'gemini-2.5-flash';
+      const models = this.getGeminiModels();
       let lastError: AppError | null = null;
 
       for (const apiKey of geminiKeys) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
-              generationConfig: { responseMimeType: 'application/json' },
-            }),
-          });
-          if (!res.ok) {
-            lastError = AppError.badGateway(`Gemini AI API returned HTTP ${res.status}`);
-            continue;
+        for (const model of models) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+                generationConfig: { responseMimeType: 'application/json' },
+              }),
+            });
+            if (!res.ok) {
+              lastError = AppError.badGateway(`Gemini AI API (${model}) returned HTTP ${res.status}`);
+              if (res.status === 401 || res.status === 403) break;
+              continue;
+            }
+            const json = (await res.json()) as {
+              candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+            };
+            const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) {
+              lastError = AppError.badGateway(`Empty response from Gemini AI API (${model})`);
+              continue;
+            }
+            return JSON.parse(text) as T;
+          } catch (err) {
+            lastError =
+              err instanceof AppError
+                ? err
+                : AppError.badGateway(`Failed to reach Gemini AI API (${model})`);
           }
-          const json = (await res.json()) as {
-            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-          };
-          const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) {
-            lastError = AppError.badGateway('Empty response from Gemini AI API');
-            continue;
-          }
-          return JSON.parse(text) as T;
-        } catch (err) {
-          lastError =
-            err instanceof AppError
-              ? err
-              : AppError.badGateway('Failed to reach Gemini AI API');
         }
       }
 
