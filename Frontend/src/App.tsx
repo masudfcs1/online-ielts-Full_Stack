@@ -4,6 +4,7 @@ import { store } from '@/app/store';
 import { AuthBootstrap } from '@/features/auth/AuthBootstrap';
 import { AppRouter } from '@/routes/AppRouter';
 import { ToastContainer } from '@/components/common';
+import { FloatingAiQuestionWidget } from '@/components/common/FloatingAiQuestionWidget';
 
 export function App() {
   return (
@@ -11,6 +12,7 @@ export function App() {
       <MotionConfig reducedMotion="user">
         <AuthBootstrap>
           <AppRouter />
+          <FloatingAiQuestionWidget />
           <ToastContainer />
         </AuthBootstrap>
       </MotionConfig>

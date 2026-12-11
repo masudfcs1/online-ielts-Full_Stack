@@ -72,12 +72,22 @@ const OFFICIAL_DISCLAIMER =
   'Illustrative AI estimate aligned with Cambridge IELTS public band descriptors. Not an official IELTS score.';
 
 export class AiProviderService {
+  getGeminiKeys(): string[] {
+    const raw = [
+      ...(env.GEMINI_API_KEYS ? env.GEMINI_API_KEYS.split(',') : []),
+      ...(env.GEMINI_API_KEY ? [env.GEMINI_API_KEY] : []),
+    ]
+      .map((k) => k.trim())
+      .filter(Boolean);
+    return Array.from(new Set(raw));
+  }
+
   isConfigured(): boolean {
-    return Boolean(env.GEMINI_API_KEY || env.OPENAI_API_KEY);
+    return Boolean(this.getGeminiKeys().length > 0 || env.OPENAI_API_KEY);
   }
 
   getActiveProviderName(): { provider: string; model: string } | null {
-    if (env.GEMINI_API_KEY) {
+    if (this.getGeminiKeys().length > 0) {
       return { provider: 'gemini', model: env.AI_MODEL || 'gemini-2.5-flash' };
     }
     if (env.OPENAI_API_KEY) {
@@ -87,26 +97,46 @@ export class AiProviderService {
   }
 
   private async callJsonCompletion<T>(systemPrompt: string, userPrompt: string): Promise<T> {
-    if (env.GEMINI_API_KEY) {
+    const geminiKeys = this.getGeminiKeys();
+    if (geminiKeys.length > 0) {
       const model = env.AI_MODEL || 'gemini-2.5-flash';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
-          generationConfig: { responseMimeType: 'application/json' },
-        }),
-      });
-      if (!res.ok) {
-        throw AppError.badGateway(`Gemini AI API returned HTTP ${res.status}`);
+      let lastError: AppError | null = null;
+
+      for (const apiKey of geminiKeys) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          });
+          if (!res.ok) {
+            lastError = AppError.badGateway(`Gemini AI API returned HTTP ${res.status}`);
+            continue;
+          }
+          const json = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            lastError = AppError.badGateway('Empty response from Gemini AI API');
+            continue;
+          }
+          return JSON.parse(text) as T;
+        } catch (err) {
+          lastError =
+            err instanceof AppError
+              ? err
+              : AppError.badGateway('Failed to reach Gemini AI API');
+        }
       }
-      const json = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw AppError.badGateway('Empty response from Gemini AI API');
-      return JSON.parse(text) as T;
+
+      if (!env.OPENAI_API_KEY) {
+        throw lastError ?? AppError.badGateway('All configured Gemini API keys failed');
+      }
     }
 
     if (env.OPENAI_API_KEY) {
@@ -263,6 +293,47 @@ export class AiProviderService {
       `You are an expert IELTS tutor. Reply in ${input.language} language mode. Return JSON: { reply, recommendedExercises: [{ title, route }] }.`,
       input.message
     );
+  }
+
+  async generateIeltsQuestionSet(input: {
+    topic: string;
+    skill: 'READING' | 'LISTENING' | 'WRITING' | 'SPEAKING' | 'FULL_MOCK';
+    track: 'ACADEMIC' | 'GENERAL_TRAINING';
+    difficulty: 'FOUNDATION' | 'INTERMEDIATE' | 'ADVANCED' | 'BAND_8_PLUS';
+    questionCount?: number;
+    followUpInstruction?: string;
+  }): Promise<Record<string, unknown>> {
+    if (!this.isConfigured()) {
+      throw AppError.serviceUnavailable(
+        'AI Question Set Generator requires GEMINI_API_KEYS, GEMINI_API_KEY, or OPENAI_API_KEY configured on the backend.'
+      );
+    }
+
+    const systemPrompt = [
+      'You are an expert Cambridge IELTS exam author.',
+      'Generate a complete, authentic IELTS question set in strict JSON.',
+      'Return JSON with keys: title, subtitle, skill, track, difficulty, durationMinutes, assistantSummary, sections.',
+      'Each section in sections[] must have: id, order, title, skill (READING|LISTENING|WRITING|SPEAKING), instructions, durationMinutes, questionGroups (array).',
+      'For READING sections: include passageTitle, passageSubtitle, paragraphs: [{ label: "A", text: "..." }], vocabularyGlossary: [{ term, partOfSpeech, meaning, bnMeaning }], and questionGroups with types like TRUE_FALSE_NOT_GIVEN, MULTIPLE_CHOICE, SUMMARY_COMPLETION, MATCHING_HEADINGS, SHORT_ANSWER.',
+      'For LISTENING sections: include accent, transcript: [{ speaker, timestamp, text }], and questionGroups with FORM_COMPLETION, MULTIPLE_CHOICE, NOTE_COMPLETION, SHORT_ANSWER.',
+      'For WRITING sections: include writingTaskType (TASK_1_ACADEMIC|TASK_1_GT|TASK_2), writingPrompt, minWords, modelAnswer, and rubricNotes (string[]).',
+      'For SPEAKING sections: include speakingParts: [{ part: 1|2|3, title, prompt, bulletPoints?: string[], sampleAnswer: string }].',
+      'Every question in questionGroups[].questions[] must have: id, questionNumber, type, prompt, options (for MCQ/matching: [{ id, label, text }]), correctAnswers (string[]), explanation, evidenceParagraph (for Reading), marks: 1.',
+      'Ensure startNumber and endNumber on each group match the questionNumber sequence.',
+    ].join(' ');
+
+    const userPrompt = [
+      `Topic: ${input.topic}`,
+      `Skill: ${input.skill}`,
+      `Track: ${input.track}`,
+      `Difficulty: ${input.difficulty}`,
+      `Target Question Count: ${input.questionCount ?? 6}`,
+      input.followUpInstruction ? `Refinement instruction: ${input.followUpInstruction}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    return this.callJsonCompletion<Record<string, unknown>>(systemPrompt, userPrompt);
   }
 }
 

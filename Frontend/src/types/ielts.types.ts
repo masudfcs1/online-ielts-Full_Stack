@@ -646,3 +646,49 @@ export interface SuperadminPaymentsResponse {
   };
   transactions: SuperadminPaymentRecord[];
 }
+
+export interface AiQuestionSetRequest {
+  topic: string;
+  skill: IeltsSkill;
+  track: Exclude<IeltsTrack, 'BOTH'>;
+  difficulty: DifficultyLevel;
+  questionCount?: number;
+  followUpInstruction?: string;
+}
+
+export interface GeneratedWritingSectionExtras {
+  modelAnswer?: string;
+  rubricNotes?: string[];
+}
+
+export interface GeneratedSpeakingPart {
+  part: 1 | 2 | 3;
+  title: string;
+  prompt: string;
+  bulletPoints?: string[];
+  sampleAnswer?: string;
+}
+
+export interface GeneratedTestSection extends Omit<TestSection, 'speakingParts'> {
+  modelAnswer?: string;
+  rubricNotes?: string[];
+  speakingParts?: GeneratedSpeakingPart[];
+}
+
+export interface GeneratedQuestionSetPayload {
+  title: string;
+  subtitle?: string;
+  skill: IeltsSkill;
+  track: IeltsTrack;
+  difficulty: DifficultyLevel;
+  durationMinutes: number;
+  assistantSummary?: string;
+  sections: GeneratedTestSection[];
+}
+
+export interface AiQuestionSetChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}

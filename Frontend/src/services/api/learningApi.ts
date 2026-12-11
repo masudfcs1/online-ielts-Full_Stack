@@ -1,7 +1,9 @@
 import { baseApi } from './baseApi';
 import type { IApiResponse } from '@/types/api.types';
 import type {
+  AiQuestionSetRequest,
   AiTutorMessage,
+  GeneratedQuestionSetPayload,
   GrammarLesson,
   LearningLesson,
   StudyPlan,
@@ -148,6 +150,16 @@ export const learningApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Typing', 'Dashboard'],
     }),
+    generateAiQuestionSet: builder.mutation<
+      IApiResponse<GeneratedQuestionSetPayload>,
+      AiQuestionSetRequest
+    >({
+      query: (body) => ({
+        url: '/ai/question-sets/generate',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -167,4 +179,5 @@ export const {
   useSendAiTutorMessageMutation,
   useGetTypingSessionsQuery,
   useSaveTypingSessionMutation,
+  useGenerateAiQuestionSetMutation,
 } = learningApi;

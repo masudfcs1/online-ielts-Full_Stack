@@ -65,6 +65,7 @@ const envSchema = z
     SUPER_ADMIN_PASSWORD: z.string().min(12).optional(),
 
     GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_API_KEYS: z.string().min(1).optional(),
     OPENAI_API_KEY: z.string().min(1).optional(),
     AI_MODEL: z.string().min(1).optional(),
   })

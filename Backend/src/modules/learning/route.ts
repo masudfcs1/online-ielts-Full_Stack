@@ -5,6 +5,7 @@ import { learningController } from './controller';
 import {
   AiTutorChatSchema,
   BookmarkVocabularySchema,
+  GenerateQuestionSetSchema,
   GenerateStudyPlanSchema,
   ToggleStudyTaskSchema,
   TypingSessionSchema,
@@ -38,6 +39,11 @@ router.patch(
 );
 router.get('/ai-tutor/messages', learningController.getAiTutorHistory);
 router.post('/ai-tutor/chat', validate(AiTutorChatSchema), learningController.chatAiTutor);
+router.post(
+  '/ai/question-sets/generate',
+  validate(GenerateQuestionSetSchema),
+  learningController.generateQuestionSet
+);
 router.get('/typing/sessions', learningController.getTypingSessions);
 router.post(
   '/typing/sessions',

@@ -89,6 +89,7 @@ export const USER_NAV_GROUPS: NavGroup[] = [
       { label: 'Grammar', to: '/app/grammar', icon: GraduationCap },
       { label: 'Vocabulary', to: '/app/vocabulary', icon: BookA },
       { label: 'AI IELTS Tutor', to: '/app/ai-tutor', icon: Bot },
+      { label: 'AI Question-Set Chatbot', to: '/app/ai-question-builder', icon: Sparkles },
       { label: 'AI Writing Rewriter', to: '/app/ai-rewriter', icon: Wand2 },
       { label: 'Typing Practice', to: '/app/typing', icon: Keyboard },
     ],
@@ -153,6 +154,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { label: 'Learning Library Management', to: '/admin/library', icon: Library },
       { label: 'Video Lessons', to: '/admin/videos', icon: Video },
       { label: 'AI Evaluation Management', to: '/admin/ai-evaluations', icon: Sparkles },
+      { label: 'AI Question-Set Chatbot', to: '/admin/ai-question-builder', icon: Bot },
     ],
   },
   {

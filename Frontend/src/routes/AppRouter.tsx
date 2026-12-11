@@ -110,6 +110,9 @@ const VocabularyPage = lazy(() =>
 const AiTutorPage = lazy(() =>
   routeModules.learningTools().then((m) => ({ default: m.AiTutorPage }))
 );
+const AiQuestionSetBuilderPage = lazy(() =>
+  routeModules.aiQuestionBuilder().then((m) => ({ default: m.AiQuestionSetBuilderPage }))
+);
 const TypingPracticePage = lazy(() =>
   routeModules.learningTools().then((m) => ({ default: m.TypingPracticePage }))
 );
@@ -331,6 +334,7 @@ export function AppRouter() {
               <Route path="grammar/:id" element={<GrammarPage />} />
               <Route path="vocabulary" element={<VocabularyPage />} />
               <Route path="ai-tutor" element={<AiTutorPage />} />
+              <Route path="ai-question-builder" element={<AiQuestionSetBuilderPage />} />
               <Route path="ai-rewriter" element={<AiRewriterPage />} />
               <Route path="typing" element={<TypingPracticePage />} />
               <Route path="results" element={<UserResultsPage />} />
@@ -480,6 +484,7 @@ export function AppRouter() {
                 element={<AdminLibraryAndVideoManagementPage key="admin-videos" videosOnly />}
               />
               <Route path="ai-evaluations" element={<AdminAiEvaluationManagementPage />} />
+              <Route path="ai-question-builder" element={<AiQuestionSetBuilderPage />} />
               <Route path="users" element={<AdminUsersPage key="admin-users" />} />
               <Route
                 path="subscriptions"

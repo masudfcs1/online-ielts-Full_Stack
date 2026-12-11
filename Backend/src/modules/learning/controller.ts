@@ -3,6 +3,7 @@ import { getAuthenticatedUserId } from '@/middlewares/auth.middleware';
 import { catchAsync } from '@/utils/async';
 import { sendSuccess } from '@/utils/response';
 import { learningService } from './service';
+import { aiProviderService } from '@/shared/ai-provider.service';
 
 export class LearningController {
   getStudyPlan = catchAsync(async (req: Request, res: Response, _next: NextFunction) => {
@@ -85,6 +86,13 @@ export class LearningController {
       req.body as Parameters<typeof learningService.chatAiTutor>[1]
     );
     return sendSuccess(res, 'AI tutor reply generated', data);
+  });
+
+  generateQuestionSet = catchAsync(async (req: Request, res: Response, _next: NextFunction) => {
+    const data = await aiProviderService.generateIeltsQuestionSet(
+      req.body as Parameters<typeof aiProviderService.generateIeltsQuestionSet>[0]
+    );
+    return sendSuccess(res, 'AI IELTS question set generated', data, undefined, 201);
   });
 
   getTypingSessions = catchAsync(async (req: Request, res: Response, _next: NextFunction) => {

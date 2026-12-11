@@ -51,3 +51,18 @@ export const TypingSessionSchema = z.object({
     })
     .strict(),
 });
+
+export const GenerateQuestionSetSchema = z.object({
+  body: z
+    .object({
+      topic: z.string().trim().min(2).max(500),
+      skill: z.enum(['READING', 'LISTENING', 'WRITING', 'SPEAKING', 'FULL_MOCK']).default('READING'),
+      track: z.enum(['ACADEMIC', 'GENERAL_TRAINING']).default('ACADEMIC'),
+      difficulty: z
+        .enum(['FOUNDATION', 'INTERMEDIATE', 'ADVANCED', 'BAND_8_PLUS'])
+        .default('INTERMEDIATE'),
+      questionCount: z.coerce.number().int().min(1).max(40).default(6),
+      followUpInstruction: z.string().trim().max(1000).optional(),
+    })
+    .strict(),
+});
